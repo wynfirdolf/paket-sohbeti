@@ -1009,7 +1009,14 @@
     }
     function yaz(tur, ek, gizli) { return self.olay(tur, p, veri(ek), k, gizli); }
 
-    if (RST) { yaz('tcp-rst'); if (ACK) y.sonAck = ack; return; }
+    if (RST) {
+      // Karşıdan yalnızca SYN geldiyse ret; iki uç da onay taşıyan paket yolladıysa kopma; kalanı belirsiz
+      var ret = ACK && y.sonraki === null && d.isn !== null && d.sonAck === null && ack === d.sonraki;
+      var kurulu = y.sonraki !== null && d.sonraki !== null && y.sonAck !== null && d.sonAck !== null && !(y.fin && d.fin);
+      yaz('tcp-rst', { reddedildi: ret || undefined, kurulmustu: kurulu || undefined });
+      if (ACK) y.sonAck = ack;
+      return;
+    }
     if (SYN) {
       if (tekrarSyn) yaz('tcp-tekrar', { tekrarlanan: ACK ? 'SYN-ACK' : 'SYN' });
       else yaz(ACK ? 'tcp-synack' : 'tcp-syn');

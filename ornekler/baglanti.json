@@ -43,7 +43,7 @@
     "baslik": "Ne halin varsa gör",
     "kategori": "baglanti",
     "seviye": 2,
-    "ozet": "Sunucudaki program çöker ve bağlantı RST ile bir anda biter.",
+    "ozet": "Sunucudaki program okunmamış veri varken çöker, bağlantı RST ile bir anda biter.",
     "ders": "RST bağlantıyı hemen sonlandırır, onay beklemez. FIN'den farkı, yolda ya da tamponda kalan verinin kaybolabilmesidir. Program verileri okumadan kapanınca veya bağlantıyı bilerek iptal edince görülebilir.",
     "kisiler": [
       {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Cümlesini bitiremedi"},
@@ -53,7 +53,7 @@
       {"t": 0.000, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 7777, "seq": 3000, "ack": 6000, "boy": 80}, "soz": "Sola gidiyorum."},
       {"t": 0.030, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-ack", "veri": {"port": 7777, "seq": 6000, "ack": 3080}, "soz": "Git."},
       {"t": 0.500, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 7777, "seq": 3080, "ack": 6000, "boy": 80}, "soz": "Sağa gidiyorum. Bir de zıplarken sandık açıyorum, aynı anda, duvarın içinden."},
-      {"t": 0.531, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-rst", "veri": {"port": 7777, "seq": 6000, "ack": 3160}, "soz": "YETER."},
+      {"t": 0.531, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-rst", "veri": {"port": 7777, "seq": 6000, "ack": 3160, "kurulmustu": true}, "soz": "YETER."},
       {"t": 2.000, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 7777, "seq": 91000, "pencere": 64240}, "soz": "Tamam, sandığı açmıyorum. Barışalım mı?"},
       {"t": 2.030, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-synack", "veri": {"port": 7777, "seq": 45000, "ack": 91001, "pencere": 65160}, "soz": "Yeniden başlatıldım, çok sakinim. Siz kimsiniz?"},
       {"t": 2.031, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 7777, "seq": 91001, "ack": 45001, "pencere": 64240}, "soz": "Hiç tanışmadık. Hiçbir sandık olayı yaşanmadı."}
@@ -72,7 +72,7 @@
     ],
     "olaylar": [
       {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 8080, "seq": 700, "pencere": 64240}, "soz": "8080 numara, evde misiniz?"},
-      {"t": 0.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-rst", "veri": {"port": 8080, "seq": 0, "ack": 701, "boy": 0}, "soz": "O daire boş. Apartman burada ama."},
+      {"t": 0.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-rst", "veri": {"port": 8080, "seq": 0, "ack": 701, "boy": 0, "reddedildi": true}, "soz": "O daire boş. Apartman burada ama."},
       {"t": 5.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 80, "seq": 2700, "pencere": 64240}, "soz": "Servisi başlatmayı unutmuşlar. 80 numaraya bakayım bari."},
       {"t": 5.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 80, "seq": 12000, "ack": 2701, "pencere": 65160}, "soz": "Burada oturan var. Ayakkabıları çıkar."},
       {"t": 5.002, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 80, "seq": 2701, "ack": 12001, "pencere": 64240}, "soz": "Çıkardım. En azından net bir ret almıştım, ona da saygı duyuyorum."}

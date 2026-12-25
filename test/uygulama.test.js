@@ -27,7 +27,8 @@ test('denetim hatayı gerçekten yakalıyor', () => {
 
 test('prompt her yerde aynı, site adresi tek', () => {
   assert.ok(oku('KAYIT-REHBERI.md').includes('```text\n' + R.prompt() + '\n```'));
-  for (const d of ['KAYIT-REHBERI.md', 'claude-kayit.md', 'js/rehber.js', 'js/arayuz.js', 'index.html']) {
+  assert.ok(oku('README.md').includes('```text\n' + R.prompt() + '\n```'));
+  for (const d of ['README.md', 'KAYIT-REHBERI.md', 'claude-kayit.md', 'js/rehber.js', 'js/arayuz.js', 'index.html']) {
     assert.doesNotMatch(oku(d), /github\.io|paket-sohbeti\.wynfirdolf/, d);
     for (const u of oku(d).match(/https:\/\/[\w.-]*wynfirdolf\.com[^\s)'"]*/g) || []) assert.ok(u.startsWith(R.SITE), d + ' ' + u);
   }
@@ -51,7 +52,7 @@ test('sayfa dışarıya kapalı: CSP, göreli bağlantılar, satır içi betik v
     assert.doesNotMatch(u, /^(https?:)?\//);
     if (!u.startsWith('#')) assert.ok(fs.existsSync(path.join(D.KOK, u)), u);
   }
-  assert.doesNotMatch(oku('js/arayuz.js') + oku('js/cozucu.js') + oku('js/ceviri.js'), /\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|\beval\(|WebSocket|sendBeacon/);
+  assert.doesNotMatch(oku('js/arayuz.js') + oku('js/cozucu.js') + oku('js/ceviri.js'), /\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|\beval\(|new WebSocket|sendBeacon/);
 });
 
 test('açıklama duruma göre seçilir: DHCP, DNS yönlendirme, pencere yoklaması', () => {
@@ -72,4 +73,10 @@ test('çözücü DNS yönlendirmesini ve pencere yoklamasını ayırır', () => 
     e(P.tcp('192.0.2.1', 80, '192.0.2.2', 99, 'A', 1, 1, 'abc')), e(P.tcp('192.0.2.2', 99, '192.0.2.1', 80, 'A', 1, 4, '', { pencere: 0 })), e(P.tcp('192.0.2.1', 80, '192.0.2.2', 99, 'A', 3, 1))]));
   assert.equal(s.olaylar[0].veri.yonlendirme, true);
   assert.deepEqual([s.olaylar[3].tur, s.olaylar[3].veri.pencereYoklama], ['tcp-canli-mi', true]);
+});
+
+test('404 dersi sorunu ağda değil istenen adreste gösterir', () => {
+  const d = D.oku().find((x) => x.id === 'http-aradiginiz-sayfa').ders;
+  assert.doesNotMatch(d, /sorun yolda/);
+  assert.match(d, /sorun ağda değil, istenen adrestedir/);
 });

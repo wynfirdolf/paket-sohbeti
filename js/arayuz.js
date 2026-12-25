@@ -186,6 +186,7 @@ function olayIsle(o) {
     case 'tcp-fin': d.hal[o.kimden] = 'veda'; bag(el === 4 ? 5 : 4, 'Kapanıyor'); ekle('', `${ad} vedalaştı, başka veri göndermeyecek. (FIN)`); break;
     case 'tcp-rst':
       if (el === 1) { bag(0, 'Bağlantı reddedildi'); ekle('kopma', `${ad} bağlantıyı reddetti. (RST)`); break; }
+      if (el === 2 && !v.kurulmustu) { bag(0, 'Bağlantı yarıda kaldı'); ekle('kopma', `${ad} bağlantıyı kurulmadan bıraktı. (RST)`); break; }
       bag(0, 'Bağlantı koptu');
       if (baskaAcik()) { d.son = 'Bağlı'; ekle('kopma', `${ad} bu bağlantıyı kesti, öteki sürüyor. (RST)`); break; }
       d.hal[o.kimden] = 'cikti'; ekle('kopma', `${ad} çevrimdışı oldu. Bağlantı sıfırlandı. (RST)`); break;

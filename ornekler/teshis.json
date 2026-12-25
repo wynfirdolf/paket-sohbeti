@@ -88,7 +88,7 @@
     "kategori": "teshis",
     "seviye": 3,
     "ozet": "Yoldaki bir yönlendirici cevap vermez ama trafiği geçirir.",
-    "ders": "Traceroute çıktısındaki yıldız, o adımdan süresi içinde cevap gelmediğini gösterir. Sonraki adımlar cevap veriyorsa trafik geçiyordur; yönlendirici yalnızca ICMP üretmiyor ya da sınırlıyordur. Asıl sorun işareti, belli bir noktadan sonra hiçbir adımın ve hedefin cevap vermemesidir.",
+    "ders": "Traceroute çıktısındaki yıldız, o adımdan süresi içinde cevap gelmediğini gösterir. Sonraki adımlar cevap veriyorsa trafik geçiyordur; yönlendirici yalnızca ICMP üretmiyor ya da sınırlıyordur. Belli bir noktadan sonra hiçbir adımın ve hedefin cevap vermemesi sorun işareti olabilir.",
     "kisiler": [
       {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Yıldız görünce telaşlanır"},
       {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Konuşkan"},

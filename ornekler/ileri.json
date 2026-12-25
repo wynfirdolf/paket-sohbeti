@@ -123,7 +123,7 @@
       {"t": 0.001, "kimden": "sunucu", "kime": "yonetici", "tur": "tcp-synack", "veri": {"port": 22, "seq": 9000, "ack": 5001, "pencere": 64240}, "soz": "Aaa. Açık, buyurun girin."},
       {"t": 0.002, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-rst", "veri": {"port": 22, "seq": 5001, "boy": 0}, "soz": "Girmeyeceğim, sadece baktım. Açık yazdım."},
       {"t": 0.010, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 23, "seq": 5000, "pencere": 1024}, "soz": "23, Telnet. Lütfen kapalı olsun."},
-      {"t": 0.011, "kimden": "sunucu", "kime": "yonetici", "tur": "tcp-rst", "veri": {"port": 23, "seq": 0, "ack": 5001, "boy": 0}, "soz": "Kapalı. Yıllar önce bıraktım, tertemizim."},
+      {"t": 0.011, "kimden": "sunucu", "kime": "yonetici", "tur": "tcp-rst", "veri": {"port": 23, "seq": 0, "ack": 5001, "boy": 0, "reddedildi": true}, "soz": "Kapalı. Yıllar önce bıraktım, tertemizim."},
       {"t": 0.020, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 3306, "seq": 5000, "pencere": 1024}, "soz": "3306, veritabanı. Orada mısınız?"},
       {"t": 1.020, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 3306, "seq": 5001, "pencere": 1024}, "soz": "3306 susma hakkını kullandı. Filtreli yazıyorum, geçmiş olsun."}
     ]

@@ -63,3 +63,38 @@ test('durumlar doğru açıklanır', () => {
   assert.match(a('tls-uyari', { uyari: 'close_notify' }), /hata değildir/);
   assert.match(a('tls-istemci', { ech: true }), /ECH/);
 });
+
+// Ağ bilgisi denetiminde bulunan yanlışlar geri gelmesin
+test('ARP ve NDP sorusunda IP arananın, MAC soranın diye yazılır', () => {
+  const ad = (tur) => T.alanlar({ tur, veri: { ip: '1', mac: '2' } }).map((a) => a.ad);
+  for (const t of ['arp-soru', 'ndp-soru']) assert.deepEqual(ad(t), ['Sorulan IP adresi', 'Soranın MAC adresi']);
+  for (const t of ['arp-cevap', 'arp-duyuru', 'ndp-cevap']) assert.deepEqual(ad(t), ['IP adresi', 'MAC adresi']);
+});
+
+test('RST: ret, kopma ve belirsiz durum ayrı açıklanır', () => {
+  const e = (b, i) => ({ t: i / 100, b: P.eth(P.M.gecit, P.M.laptop, 0x800, b) }), A = '192.0.2.1', B = '192.0.2.2';
+  const rst = (...p) => { const s = C.coz(P.pcap(p.map(e))); return T.aslinda(s.olaylar.filter((o) => o.tur === 'tcp-rst').at(-1)); };
+  const a = (...x) => P.tcp(A, 5000, B, 80, ...x), b = (...x) => P.tcp(B, 80, A, 5000, ...x);
+  const syn = a('S', 100, 0), synack = b('SA', 900, 101), ack = a('A', 101, 901), ret = b('RA', 0, 101);
+  const RET = /reddedildi, bağlantı hiç kurulmadı/, KOPTU = /Kurulmuş bağlantı bir anda kesildi/, BELIRSIZ = /reddedildi, yarıda bırakıldı ya da var olan/;
+  assert.match(rst(syn, ret), RET);
+  assert.match(rst(syn, ret, syn, ret), RET);
+  assert.match(rst(syn, synack, ack, b('RA', 901, 101)), KOPTU);
+  assert.match(rst(syn, synack, a('R', 101, 0)), BELIRSIZ);            // yarım bırakılan el sıkışma
+  assert.match(rst(b('RA', 901, 101)), BELIRSIZ);                      // öncesi kayıtta yok
+  const veri = a('A', 101, 901, 'abc');
+  assert.match(rst(veri, b('RA', 0, 104), veri, b('RA', 0, 104)), BELIRSIZ);
+});
+
+test('NXDOMAIN için kaynaksız "en sık neden" söylenmez', () => {
+  const m = T.aslinda({ tur: 'dns-yok', veri: {} });
+  assert.doesNotMatch(m, /en sık/i);
+  assert.match(m, /hiç kaydedilmemiş/);
+});
+
+test('HTTP 101 protokol değişimidir, ara cevap değildir', () => {
+  const o = (kod, t) => ({ tur: 'http-cevap', veri: { kod }, t, kimden: 'a', kime: 'b' });
+  assert.match(T.aslinda(o(101)), /Switching Protocols/);
+  assert.match(T.aslinda(o(100)), /ara cevabı/);
+  for (let i = 0; i < 100; i++) assert.doesNotMatch(T.cumle(o(101, i), []), /arkadan|bitmedi|Şimdilik|devam et\./);
+});

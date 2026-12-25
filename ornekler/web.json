@@ -45,7 +45,7 @@
     "kategori": "web",
     "seviye": 1,
     "ozet": "Eski bağlantı 404 verir, silinmiş olan ise 410 ile kesin konuşur.",
-    "ders": "404, sunucunun istenen kaynağı bulamadığını söyler; sunucuya ulaşılmıştır, sorun yoldadır. 410 ise kaynağın kaldırıldığını ve dönmesinin beklenmediğini belirtir. Kod 4 ile başlıyorsa genellikle isteğe bakılır.",
+    "ders": "404, sunucunun istenen kaynağı bulamadığını söyler; sunucuya ulaşılmıştır, sorun ağda değil, istenen adrestedir (URL). 410 ise kaynağın kaldırıldığını ve dönmesinin beklenmediğini belirtir. Kod 4 ile başlıyorsa genellikle isteğe bakılır.",
     "kisiler": [
       {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "2009'dan kalma yer imleri"},
       {"id": "sunucu", "ad": "Web sunucusu", "cihaz": "sunucu", "adres": "198.51.100.30", "durum": "Çekmeceleri biliyor"}
@@ -131,9 +131,9 @@
       {"id": "sunucu", "ad": "Video sunucusu", "cihaz": "sunucu", "adres": "203.0.113.33", "durum": "Merdivenleri ikişer iner"}
     ],
     "olaylar": [
-      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Selam, bu da anahtar payım. 1200 bayta tamamladım, boşluk değil nezaket."},
-      {"t": 0.022, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Selam, bu benimki. Kimliğim de aynı pakette, vakit kaybetmeyelim."},
-      {"t": 0.023, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Kimliğin arka yüzü. Tek pakete sığmadım, kilo aldım."},
+      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200, "paketTuru": "Initial"}, "soz": "Selam, bu da anahtar payım. 1200 bayta tamamladım, boşluk değil nezaket."},
+      {"t": 0.022, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1200, "paketTuru": "Initial"}, "soz": "Selam, bu benimki. Kimliğim de aynı pakette, vakit kaybetmeyelim."},
+      {"t": 0.023, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1200, "paketTuru": "Handshake"}, "soz": "Kimliğin arka yüzü. Tek pakete sığmadım, kilo aldım."},
       {"t": 0.025, "kimden": "telefon", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Onayladım ve videoyu da istedim. TCP olsa hâlâ merhabalaşıyorduk."},
       {"t": 0.048, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1250}, "soz": "Video geliyor. Reklamı önden yolladım, o hiç kaybolmaz."}
     ]

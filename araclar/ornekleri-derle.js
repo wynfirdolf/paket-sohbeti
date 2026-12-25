@@ -52,6 +52,8 @@ function denetle(s, turler) {
       }
       if (v.seq === undefined) return;                    // sıra numarası verilmemiş satır
       if (o.tur === 'tcp-rst') {
+        if ((y.sonraki === undefined && d.syn !== undefined) !== !!v.reddedildi) hata(i, 'reddedildi işareti duruma uymuyor');
+        if (v.kurulmustu && (y.ack === undefined || d.ack === undefined)) hata(i, 'bağlantı kurulmamış');
         if (y.sonraki === undefined && d.syn !== undefined && (v.seq !== 0 || v.ack !== d.sonraki)) hata(i, 'kapalı port RST değerleri');
         if (y.sonraki !== undefined && v.seq !== y.sonraki) hata(i, `seq ${v.seq}, beklenen ${y.sonraki}`);
         return;

@@ -253,6 +253,12 @@
       'Bu bağlantıyı tanımıyorum, düşürüyorum.',
       'Hat kesildi. Kaza değil, ben kestim.'
     ],
+    'tcp-rst:ret': [
+      'İstek reddedildi. Şahsi algılama.',
+      '{port} mi? O kapıdan giriş yok.',
+      'Hayır. Bekletmeden söyleyeyim dedim.',
+      'Başlamadan bitirelim.'
+    ],
     'tcp-tekrar': [
       'Bunu demiştim ama cevap gelmedi, bir daha diyorum.',
       'Tekrar yolluyorum, ilki yolda kalmış olabilir.',
@@ -373,6 +379,12 @@
       'Duydum seni, devam et.',
       'Şimdilik {kod} diyeyim.'
     ],
+    'http-cevap:gecis': [
+      '{kod}. Anlaştık, başka dilden devam.',
+      'Olur, bundan sonra öteki protokolden konuşalım.',
+      'Kabul, dil değiştiriyorum. {kod}.',
+      'Tamam, HTTP buraya kadardı.'
+    ],
     'http-cevap:yon': [
       '{kod}. Taşındı, yeni adrese bak.',
       'Burada değil. Yönlendireyim: {kod}.',
@@ -477,6 +489,8 @@
     ]
   };
 
+  CUMLELER['tcp-rst:koptu'] = CUMLELER['tcp-rst'];
+
   // Olayın durumuna göre cümle ve açıklama alt türü
   function altTur(o) {
     var v = o.veri || {}, kod;
@@ -494,6 +508,7 @@
       case 'tcp-canli-mi': return v.pencereYoklama ? 'yoklama' : '';
       case 'tcp-veri': return o.adet > 1 ? 'coklu' : v.sirasiz ? 'sirasiz' : v.pencereYoklama ? 'yoklama' : '';
       case 'tcp-tekrar': return /^SYN/.test(v.tekrarlanan || '') ? 'syn' : o.adet > 1 ? 'coklu' : '';
+      case 'tcp-rst': return v.reddedildi ? 'ret' : v.kurulmustu ? 'koptu' : '';
       case 'quic': return v.paketTuru && v.paketTuru !== '1-RTT' ? 'tanisma' : o.adet > 1 ? 'coklu' : '';
       case 'tcp-cift-ack': case 'udp': return o.adet > 1 ? 'coklu' : '';
       case 'tls-sunucu': return v.yenidenDene ? 'yeniden' : '';
@@ -501,7 +516,7 @@
       case 'tls-veri': return o.adet > 1 ? 'coklu' : /el sıkışma|ChangeCipherSpec|Merhaba/i.test(v.aciklama || '') ? 'elsikisma' : '';
       case 'http-cevap':
         kod = Number(v.kod);
-        return kod === 304 ? 'degismedi' : kod >= 500 ? 'sunucu' : kod >= 400 ? 'istemci' : kod >= 300 ? 'yon' : kod >= 100 && kod < 200 ? 'ara' : '';
+        return kod === 304 ? 'degismedi' : kod >= 500 ? 'sunucu' : kod >= 400 ? 'istemci' : kod >= 300 ? 'yon' : kod === 101 ? 'gecis' : kod >= 100 && kod < 200 ? 'ara' : '';
     }
     return '';
   }
@@ -589,11 +604,11 @@
     'dns-cevap:bos': 'Boş DNS cevabı (NODATA): Hata yok, ancak sorulan türde kayıt dönmedi. Örneğin adın yalnızca IPv4 adresi varken AAAA sorulduğunda görülür.',
     'dns-cevap:yonlendirme': 'DNS yönlendirmesi: Sunucu adresi vermedi, bu alandan sorumlu DNS sunucularını gösterdi. Çözümleyici sıradaki soruyu onlardan birine sorar.',
     'dns-cevap:sigmadi': 'Kesilmiş DNS cevabı: Cevap UDP iletisine sığmadığı için TC işareti kondu. İstemci aynı soruyu TCP üstünden yineler.',
-    'dns-yok': 'NXDOMAIN: DNS’e göre bu ad hiçbir kayıt türü için yok. En sık nedeni yazım hatası ya da kaydı silinmiş bir addır.',
+    'dns-yok': 'NXDOMAIN: DNS’e göre bu ad hiçbir kayıt türü için yok. Ad yanlış yazılmış, silinmiş ya da hiç kaydedilmemiş olabilir; ters DNS’te (PTR) sık görülür.',
     'dns-hata': 'DNS hatası: Sunucu soruyu cevaplayamadı. SERVFAIL çözümleme sırasında sorun çıktığını, REFUSED sunucunun soruyu cevaplamayı reddettiğini gösterir.',
     'mdns-soru': 'mDNS sorgusu: Ad, bir DNS sunucusu yerine yerel ağdaki cihazlara çoklu yayınla (UDP 5353) soruldu. ".local" adları böyle çözülür.',
     'mdns-cevap': 'mDNS cevabı: Cihaz kendi adını ya da sunduğu hizmeti yerel ağa bildirdi. Bu, sorulmadan da yapılabilir.',
-    'ssdp': 'SSDP duyurusu ya da cevabı: UPnP cihazı, sunduğu hizmeti UDP 1900 üstünden tanıttı.',
+    'ssdp': 'SSDP duyurusu ya da cevabı: UPnP cihazı, sunduğu hizmeti SSDP ile tanıttı.',
     'ssdp:arama': 'SSDP araması (M-SEARCH): Cihaz, yerel ağdaki UPnP cihazlarını bulmak için UDP 1900’e çoklu yayın yaptı.',
     'ssdp:veda': 'SSDP vedası (ssdp:byebye): UPnP cihazı bu hizmetin artık sunulmadığını duyurdu.',
     'tcp-syn': 'TCP SYN: Üçlü el sıkışmanın ilk adımı. İstemci bağlantı istedi ve başlangıç sıra numarasını bildirdi.',
@@ -608,7 +623,9 @@
     'tcp-veri:sirasiz': 'Sırasız gelen parça: Sıra numarası, daha önce görülen bir parçadan küçük ve o boşluğu dolduruyor. Kısa sürede geldiği için yeniden gönderim değil, yolda yer değiştirme sayıldı; bu bir tahmindir.',
     'tcp-veri:yoklama': 'Sıfır pencere yoklaması: Alıcının tamponu doluyken gönderen, yer açıldı mı diye tek baytlık bir parça yolladı.',
     'tcp-fin': 'TCP FIN: Gönderen kendi yönünde veri göndermeyi bitirdi. Karşı taraf kendi yönünü ayrıca kapatır.',
-    'tcp-rst': 'TCP RST: Bağlantı o anda kesildi. Kapalı porta gelen isteklerde, uygulama bağlantıyı ansızın kapattığında ya da aradaki bir güvenlik duvarı araya girdiğinde görülür.',
+    'tcp-rst': 'TCP RST: Bağlantı isteği reddedildi, yarıda bırakıldı ya da var olan bağlantı bir anda kesildi. Kapalı porta gelen isteklerde, uygulama bağlantıyı ansızın kapattığında ya da aradaki bir güvenlik duvarı araya girdiğinde görülür.',
+    'tcp-rst:ret': 'TCP RST: Bağlantı isteği reddedildi, bağlantı hiç kurulmadı. Çoğunlukla o portu dinleyen bir program olmadığını gösterir; aradaki bir güvenlik duvarı da böyle cevap verebilir.',
+    'tcp-rst:koptu': 'TCP RST: Kurulmuş bağlantı bir anda kesildi. Uygulama bağlantıyı ansızın kapattığında, karşı taraf yeniden başlayıp bağlantıyı unuttuğunda ya da aradaki bir güvenlik duvarı araya girdiğinde görülür.',
     'tcp-tekrar': 'TCP yeniden gönderimi: Daha önce gönderilen sıra numaraları yeniden yollandı. Paket ya da onayı kaybolmuş veya gecikmiş olabilir.',
     'tcp-tekrar:coklu': 'Art arda yeniden gönderimler: Birden çok parça ikinci kez yollandı. Çok sayıda görülmesi yolda kayıp olduğunu düşündürür.',
     'tcp-tekrar:syn': 'Yinelenen el sıkışma paketi: Beklenen cevap gelmeyince SYN ya da SYN-ACK yeniden gönderildi. Karşı taraf kapalı, meşgul ya da bir güvenlik duvarının arkasında olabilir.',
@@ -629,9 +646,10 @@
     'http-istek': 'HTTP isteği: İstemci bir kaynak istedi. Bu bağlantı şifresizdir; adres yolu, başlıklar ve gövde yoldaki herkesçe okunabilir.',
     'http-cevap': 'HTTP cevabı: Sunucu isteği başarıyla karşıladı (2xx). Bu bağlantı şifresizdir.',
     'http-cevap:ara': 'HTTP ara cevabı (1xx): Sunucu isteği aldı, asıl cevap daha sonra gelecek.',
+    'http-cevap:gecis': 'HTTP 101 Switching Protocols: Sunucu, bağlantının başka bir protokolle (örneğin WebSocket) sürmesini kabul etti.',
     'http-cevap:yon': 'HTTP yönlendirmesi (3xx): Sunucu istemciyi başka bir adrese gönderdi. Sık görülen örnek, http’den https’ye geçiştir.',
     'http-cevap:degismedi': 'HTTP 304 Not Modified: İstemcinin önbelleğindeki kopya hâlâ geçerli, bu yüzden gövde yeniden gönderilmedi.',
-    'http-cevap:istemci': 'HTTP istemci hatası (4xx): Sunucu isteği bu hâliyle karşılayamadı. 404 kaynağın bulunamadığını, 401 ve 403 yetki sorununu gösterir.',
+    'http-cevap:istemci': 'HTTP istemci hatası (4xx): Sunucu isteği bu hâliyle karşılayamadı. 404 kaynağın bulunamadığını, 401 kimlik doğrulama gerektiğini, 403 erişime izin verilmediğini gösterir.',
     'http-cevap:sunucu': 'HTTP sunucu hatası (5xx): İstek ulaştı ama sunucu tarafında işlenirken sorun çıktı.',
     'quic': 'QUIC paketi: HTTP/3’ün de kullandığı, UDP üstünde çalışan taşıma protokolü. El sıkışması TLS 1.3 ile birleşiktir ve uygulama verisi şifrelidir.',
     'quic:tanisma': 'QUIC el sıkışması: Uzun başlıklı bu paketler bağlantıyı kurar. Taşıma ve TLS 1.3 el sıkışması birlikte yürüdüğü için bağlantı daha az gidiş dönüşle hazır olur.',
@@ -670,8 +688,11 @@
     ilgiliPort: 'İlgili port', parcaKaymasi: 'Parça kayması', sonParca: 'Son parça', ilkParca: 'İlk parça', soruSayisi: 'Soru sayısı', yoklama: 'Çakışma yoklaması',
     yenileme: 'Kira yenileme', kesildi: 'Kesilmiş (TC)', yonlendirme: 'Yönlendirme', tcp: 'TCP üstünden', ech: 'ECH uzantısı', yenidenDene: 'HelloRetryRequest', sifreli: 'İçeriği şifreli', tahmin: 'Tahmin',
     sirasiz: 'Sırasız', oncesiEksik: 'Öncesi kayıtta yok', pencereYoklama: 'Pencere yoklaması', pencereGuncelleme: 'Pencere güncellemesi', pencereAcildi: 'Pencere yeniden açıldı',
-    canliCevabi: 'Keep-alive cevabı', yonlendirici: 'Yönlendirici', istenmeden: 'Sorulmadan'
+    canliCevabi: 'Keep-alive cevabı', yonlendirici: 'Yönlendirici', istenmeden: 'Sorulmadan',
+    reddedildi: 'İstek reddedildi', kurulmustu: 'Bağlantı kurulmuştu'
   };
+  // Soruda IP arananın, MAC soranındır; aynı cihazınmış gibi görünmesin
+  var SORU_ALANI = { ip: 'Sorulan IP adresi', mac: 'Soranın MAC adresi' };
 
   // [{ anahtar, ad, deger, gizli }]; gizli: true ise arayüz "içeriği göster" demeden değer yerine ••• gelir
   function alanlar(o, secenek) {
@@ -692,7 +713,7 @@
       else if (a === 'sure') d = sure(d);
       else if (a === 'gecikmeMs') d = sayi(d) + ' ms';
       else d = String(d);
-      ekle(a, ALAN[a] || a, d, gizliMi(o, a));
+      ekle(a, (/^(arp|ndp)-soru$/.test(o.tur) && SORU_ALANI[a]) || ALAN[a] || a, d, gizliMi(o, a));
     });
     return r;
   }

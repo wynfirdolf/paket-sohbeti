@@ -12,10 +12,10 @@
     ],
     "olaylar": [
       {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "İyi akşamlar, 3389'a bakmıştım."},
-      {"t": 1.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "İyi akşamlar dedim."},
-      {"t": 3.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "İçeride ışık yanıyor, görüyorum."},
-      {"t": 7.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "Hayır deseniz gideceğim. Hayır demeyi de çok görüyorlar."},
-      {"t": 15.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "Aynı numarayla beşinci deneme. Arada bir güvenlik duvarı var, hissediyorum."}
+      {"t": 1.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240, "tekrarlanan": "SYN"}, "soz": "İyi akşamlar dedim."},
+      {"t": 3.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240, "tekrarlanan": "SYN"}, "soz": "İçeride ışık yanıyor, görüyorum."},
+      {"t": 7.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240, "tekrarlanan": "SYN"}, "soz": "Hayır deseniz gideceğim. Hayır demeyi de çok görüyorlar."},
+      {"t": 15.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240, "tekrarlanan": "SYN"}, "soz": "Aynı numarayla beşinci deneme. Arada bir güvenlik duvarı var, hissediyorum."}
     ]
   },
   {
@@ -207,7 +207,7 @@
       {"t": 0.003, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 5432, "seq": 73000, "ack": 41090, "boy": 600}, "soz": "Evet, 600 baytlık bir hikâye var, dinle."},
       {"t": 0.004, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 5432, "seq": 41090, "ack": 73600}, "soz": "Dinledim. Bir kahve alıp geliyorum."},
       {"t": 95.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 5432, "seq": 41090, "ack": 73600, "boy": 75}, "soz": "Geldim. Peki o müşteri parayı ödemiş mi?"},
-      {"t": 95.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-rst", "veri": {"port": 5432, "seq": 73600, "boy": 0}, "soz": "Pardon, tanışıyor muyuz? Benim bütün hayatım bir dakika önce başladı."},
+      {"t": 95.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-rst", "veri": {"port": 5432, "seq": 73600, "boy": 0, "kurulmustu": true}, "soz": "Pardon, tanışıyor muyuz? Benim bütün hayatım bir dakika önce başladı."},
       {"t": 96.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 5432, "seq": 15000, "pencere": 64240}, "soz": "Baştan alalım. Merhaba, ben laptop."},
       {"t": 96.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 5432, "seq": 28000, "ack": 15001, "pencere": 65160}, "soz": "Memnun oldum. Yüzünüz hiç tanıdık gelmedi."},
       {"t": 96.002, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 5432, "seq": 15001, "ack": 28001, "pencere": 64240}, "soz": "Neyse ki tablolar diskteydi."}
