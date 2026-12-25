@@ -1,0 +1,168 @@
+[
+  {
+    "id": "ping-ses-kontrol",
+    "baslik": "Ses kontrol, bir iki",
+    "kategori": "teshis",
+    "seviye": 1,
+    "ozet": "Laptop yönlendiriciyi yoklar, cevap süresini ölçer.",
+    "ders": "Ping, ICMP yankı isteği gönderir ve yankı cevabını bekler. Karşı tarafa ulaşılıp ulaşılmadığını ve gidiş dönüş süresini gösterir. Sıra numarası, hangi cevabın hangi isteğe ait olduğunu belirler.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "İnternet yok sanıyor"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Suçlanmaya alışkın"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "modem", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Bir."},
+      {"t": 0.002, "kimden": "modem", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 64}, "soz": "Bir. İki milisaniye. Sorun bende değil."},
+      {"t": 1.000, "kimden": "laptop", "kime": "modem", "tur": "ping", "veri": {"sira": 2, "ttl": 64}, "soz": "İki. Emin misin?"},
+      {"t": 1.002, "kimden": "modem", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 2, "ttl": 64}, "soz": "İki. Eminim. Beni kapatıp açmadan önce bir düşün."},
+      {"t": 2.000, "kimden": "laptop", "kime": "modem", "tur": "ping", "veri": {"sira": 3, "ttl": 64}, "soz": "Üç. Parmağım fişte."},
+      {"t": 2.002, "kimden": "modem", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 3, "ttl": 64}, "soz": "Üç. Çocuklarım var, 14 tane, hepsi Wi-Fi'da."}
+    ]
+  },
+  {
+    "id": "ping-kayip-ve-dalgali",
+    "baslik": "Bir gidiyor, bir geliyor",
+    "kategori": "teshis",
+    "seviye": 2,
+    "ozet": "Pinglerden biri kaybolur, birinin cevabı çok geç gelir.",
+    "ders": "Tek ping bağlantı kalitesi hakkında az şey söyler; kayıp oranına ve sürelerdeki oynamaya (jitter) bakılır. Kablosuz ağda parazit ve uzaklık ikisini de artırır. Aynı testi önce yönlendiriciye yapmak, sorunun evde mi dışarıda mı olduğunu ayırmaya yarar.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Banyoda, kapı kapalı"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "İki duvar ötede"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "modem", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Buradan çekiyor mu?"},
+      {"t": 0.009, "kimden": "modem", "kime": "telefon", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 64}, "soz": "9 milisaniye. Fayanslara rağmen iyi."},
+      {"t": 1.000, "kimden": "telefon", "kime": "modem", "tur": "ping", "veri": {"sira": 2, "ttl": 64}, "soz": "Şimdi duş açıldı, bir daha söylüyorum."},
+      {"t": 2.000, "kimden": "telefon", "kime": "modem", "tur": "ping", "veri": {"sira": 3, "ttl": 64}, "soz": "İkiye cevap gelmedi, üçü deniyorum."},
+      {"t": 2.412, "kimden": "modem", "kime": "telefon", "tur": "ping-cevap", "veri": {"sira": 3, "ttl": 64}, "soz": "Üç. 412 milisaniye sürdü, şampuan şişesinin arkasından dolandım."},
+      {"t": 3.000, "kimden": "telefon", "kime": "modem", "tur": "ping", "veri": {"sira": 4, "ttl": 64}, "soz": "Peki iki nerede?"},
+      {"t": 3.011, "kimden": "modem", "kime": "telefon", "tur": "ping-cevap", "veri": {"sira": 4, "ttl": 64}, "soz": "Dört. İkiyi hiç konuşmayalım, suya düştü."}
+    ]
+  },
+  {
+    "id": "ping-cevapsiz-ama-acik",
+    "baslik": "Görüldü atıyor",
+    "kategori": "teshis",
+    "seviye": 2,
+    "ozet": "Sunucu ping'e susar ama web isteğine kapıyı açar.",
+    "ders": "Ping cevabı gelmemesi cihazın kapalı olduğunu kanıtlamaz; birçok güvenlik duvarı ICMP yankısını engeller. Hizmeti sınamak için ilgili porta TCP bağlantısı denemek daha doğru sonuç verir. ICMP'nin tamamını engellemek ise başka sorunlara yol açabilir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Üstüne alındı"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.140", "durum": "Yalnızca iş konuşur"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Naber?"},
+      {"t": 1.000, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 2, "ttl": 64}, "soz": "Naber dedim, belki duymadın."},
+      {"t": 2.000, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 3, "ttl": 64}, "soz": "Kapanmışsın herhalde. Üzüldüm."},
+      {"t": 6.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 8100, "pencere": 64240}, "soz": "Son çare resmî yoldan: 443, web sayfası için geldim."},
+      {"t": 6.026, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 443, "seq": 52000, "ack": 8101, "pencere": 65160}, "soz": "Hoş geldiniz, nasıl yardımcı olabilirim?"},
+      {"t": 6.027, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 8101, "ack": 52001, "pencere": 64240}, "soz": "Demek buradaydın. Mesajlarımı da gördün. Neyse, sayfayı alayım."}
+    ]
+  },
+  {
+    "id": "traceroute-durak-durak",
+    "baslik": "İnecek var",
+    "kategori": "teshis",
+    "seviye": 2,
+    "ozet": "TTL birer birer artırılarak yoldaki yönlendiriciler ortaya çıkar.",
+    "ders": "Traceroute, TTL değeri 1'den başlayan paketler gönderir. Her yönlendirici TTL'yi bir azaltır; sıfırlayan yönlendirici paketi atar ve genellikle 'süre doldu' mesajı yollar. Bu örnek ICMP kullanır; Linux'ta varsayılan yöntem çoğunlukla UDP'dir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Bilet almadan bindi"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Birinci durak"},
+      {"id": "omurga", "ad": "Sağlayıcı yönlendiricisi", "cihaz": "yonlendirici", "adres": "198.51.100.254", "durum": "İkinci durak, aktarma var"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Son durak"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 1, "ttl": 1}, "soz": "Sunucuya gidecektim, bir duraklık param var."},
+      {"t": 0.002, "kimden": "modem", "kime": "laptop", "tur": "icmp-sure-doldu", "veri": {"neden": "TTL yolda sıfırlandı"}, "soz": "Paran bitti, burası birinci durak. İn."},
+      {"t": 0.010, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 2, "ttl": 2}, "soz": "Teşekkürler, yerini not ettim. Bu sefer iki duraklık param var."},
+      {"t": 0.021, "kimden": "omurga", "kime": "laptop", "tur": "icmp-sure-doldu", "veri": {"neden": "TTL yolda sıfırlandı"}, "soz": "İkinci durak. Kimse buraya kadar bilerek gelmez, sen niye geldin?"},
+      {"t": 0.030, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 3, "ttl": 3}, "soz": "Harita çıkarıyorum. Üç durak."},
+      {"t": 0.054, "kimden": "sunucu", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 3, "ttl": 62}, "soz": "Son durak. Üç kere yola çıkıp bir kere varmışsın, tebrikler."}
+    ]
+  },
+  {
+    "id": "traceroute-yildizlar",
+    "baslik": "Konuşmayan şoför",
+    "kategori": "teshis",
+    "seviye": 3,
+    "ozet": "Yoldaki bir yönlendirici cevap vermez ama trafiği geçirir.",
+    "ders": "Traceroute çıktısındaki yıldız, o adımdan süresi içinde cevap gelmediğini gösterir. Sonraki adımlar cevap veriyorsa trafik geçiyordur; yönlendirici yalnızca ICMP üretmiyor ya da sınırlıyordur. Asıl sorun işareti, belli bir noktadan sonra hiçbir adımın ve hedefin cevap vermemesidir.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Yıldız görünce telaşlanır"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Konuşkan"},
+      {"id": "ucuncu", "ad": "Üçüncü durak", "cihaz": "yonlendirici", "adres": "198.51.100.130", "durum": "Öncekini tanırım, öyledir o"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Her şey yolunda"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "sunucu", "tur": "ping", "veri": {"sira": 1, "ttl": 1}, "soz": "İlk durak kim?"},
+      {"t": 0.001, "kimden": "modem", "kime": "masaustu", "tur": "icmp-sure-doldu", "veri": {"neden": "TTL yolda sıfırlandı"}, "soz": "Benim, tabii ki benim, hep benim."},
+      {"t": 0.010, "kimden": "masaustu", "kime": "sunucu", "tur": "ping", "veri": {"sira": 2, "ttl": 2}, "soz": "İkinci durak, sen kimsin?"},
+      {"t": 5.010, "kimden": "masaustu", "kime": "sunucu", "tur": "ping", "veri": {"sira": 3, "ttl": 3}, "soz": "Beş saniye bekledim, ses yok. Yıldız koyup geçiyorum."},
+      {"t": 5.026, "kimden": "ucuncu", "kime": "masaustu", "tur": "icmp-sure-doldu", "veri": {"neden": "TTL yolda sıfırlandı"}, "soz": "Üçüncü benim. İkinci durak sağ, sadece yolcuyla konuşmuyor."},
+      {"t": 5.040, "kimden": "masaustu", "kime": "sunucu", "tur": "ping", "veri": {"sira": 4, "ttl": 4}, "soz": "Demek yol açıkmış. Hedefe devam."},
+      {"t": 5.064, "kimden": "sunucu", "kime": "masaustu", "tur": "ping-cevap", "veri": {"sira": 4, "ttl": 61}, "soz": "Buradayım. O yıldız için destek kaydı açmayın lütfen."}
+    ]
+  },
+  {
+    "id": "mtu-kapidan-gecmeyen-koltuk",
+    "baslik": "Bu koltuk bu kapıdan geçmez",
+    "kategori": "teshis",
+    "seviye": 3,
+    "ozet": "Büyük paket dar hatta takılır, ICMP doğru ölçüyü bildirir.",
+    "ders": "MTU, bir hattın tek pakette taşıyabildiği en büyük boydur; Ethernet'te genellikle 1500, PPPoE'de 1492 bayttır. Parçalanması yasak (DF) bir IPv4 paketi sığmazsa yönlendirici onu atar ve uygun MTU'yu ICMP ile bildirir. Gönderici de TCP parçalarını buna göre küçültür.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Taşınıyor, parçalamak yok"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Elinde mezura var"},
+      {"id": "sunucu", "ad": "Yedek sunucusu", "cihaz": "sunucu", "adres": "203.0.113.45", "durum": "Kolileri bekliyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 443, "seq": 1001, "ack": 5001, "boy": 1460}, "soz": "Koltuğu yolladım. 1500 bayt, üstünde 'parçalamayın' yazıyor."},
+      {"t": 0.001, "kimden": "modem", "kime": "laptop", "tur": "icmp-buyuk", "veri": {"mtu": 1492, "neden": "Parçalama gerekli ama DF işaretli"}, "soz": "Kapı 1492, koltuk 1500. Sekiz baytla kaldı. Vestiyere bırakmıyorum, atıyorum."},
+      {"t": 0.002, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 1001, "ack": 5001, "boy": 1452}, "soz": "Ayaklarını söktüm. Şimdi tam 1492."},
+      {"t": 0.003, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 2453, "ack": 5001, "boy": 8}, "soz": "Bunlar da ayaklar. Sekiz bayt, poşette."},
+      {"t": 0.028, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 443, "seq": 5001, "ack": 2461}, "soz": "Koltuk ve ayaklar geldi, 2461'e kadar tamam. Bir vida arttı, normaldir."}
+    ]
+  },
+  {
+    "id": "icmp-udp-kapali-kapi",
+    "baslik": "Kapıya not bırakmışlar",
+    "kategori": "teshis",
+    "seviye": 2,
+    "ozet": "UDP'de ret paketi yoktur, kapalı portu ICMP haber verir.",
+    "ders": "UDP'nin kendi içinde bağlantı kurma ya da RST gibi bir ret mesajı yoktur. Dinleyen program yoksa hedef makine genellikle ICMP 'port ulaşılamaz' mesajı gönderir. Hiç cevap gelmezse port açık da olabilir, güvenlik duvarı mesajı atıyor da olabilir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Kapının altından mektup atıyor"},
+      {"id": "sunucu", "ad": "Ev sunucusu", "cihaz": "sunucu", "adres": "192.168.1.10", "durum": "Günlük servisi tatilde"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "udp", "veri": {"port": 514, "boy": 96}, "soz": "Günlük kaydımı 514'ün kapısının altından attım. Tanışma filan yok, UDP bu."},
+      {"t": 0.001, "kimden": "sunucu", "kime": "laptop", "tur": "icmp-ulasilamaz", "veri": {"neden": "Port ulaşılamaz"}, "soz": "O kapının arkasında kimse yok. Bunu da ICMP ile bildiriyorum, UDP kendisi söyleyemez."},
+      {"t": 30.000, "kimden": "laptop", "kime": "sunucu", "tur": "udp", "veri": {"port": 514, "boy": 96}, "soz": "Tekrar attım. Servisi başlatmışlar diye duydum."},
+      {"t": 60.000, "kimden": "laptop", "kime": "sunucu", "tur": "udp", "veri": {"port": 514, "boy": 110}, "soz": "Bu kez itiraz yok. Ya okuyorlar ya da mektuplar paspasın altında birikiyor."}
+    ]
+  },
+  {
+    "id": "icmp-yol-bilmiyorum",
+    "baslik": "Oraya otobüs kalkmıyor",
+    "kategori": "teshis",
+    "seviye": 2,
+    "ozet": "Yönlendirici, yolu ya da sahibi olmayan adresleri ayrı dille bildirir.",
+    "ders": "'Ağ ulaşılamaz' yönlendiricinin o ağa bir yolu olmadığını, 'makine ulaşılamaz' ise son yönlendiricinin hedef makineye ulaşamadığını anlatır. Mesajı gönderen adres önemlidir: sorunun hangi noktada fark edildiğini gösterir.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Ofis bilgisayarı", "cihaz": "masaustu", "adres": "192.0.2.30", "durum": "Adres defteri eski"},
+      {"id": "sinir", "ad": "Ofis yönlendiricisi", "cihaz": "yonlendirici", "adres": "192.0.2.1", "durum": "Yolları ezbere bilir, bilmediğini de"},
+      {"id": "eski", "ad": "Eski şube", "cihaz": "bilinmeyen", "adres": "198.51.100.9", "durum": "Taşındı"},
+      {"id": "depo", "ad": "Depo bilgisayarı", "cihaz": "bilinmeyen", "adres": "203.0.113.200", "durum": "Fişi çekili"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "eski", "tur": "ping", "veri": {"sira": 1, "ttl": 128}, "soz": "Eski şubeye bir selam."},
+      {"t": 0.001, "kimden": "sinir", "kime": "masaustu", "tur": "icmp-ulasilamaz", "veri": {"neden": "Ağ ulaşılamaz"}, "soz": "O semte giden yol tablomda yok. Geçen yaz haritadan sildiler."},
+      {"t": 4.000, "kimden": "masaustu", "kime": "depo", "tur": "ping", "veri": {"sira": 2, "ttl": 128}, "soz": "Peki depo?"},
+      {"t": 7.010, "kimden": "sinir", "kime": "masaustu", "tur": "icmp-ulasilamaz", "veri": {"neden": "Makine ulaşılamaz"}, "soz": "Deponun sokağı bende. Üç saniye kapıda seslendim, açan olmadı."},
+      {"t": 9.000, "kimden": "masaustu", "kime": "sinir", "tur": "ping", "veri": {"sira": 3, "ttl": 128}, "soz": "Sen iyisin değil mi?"},
+      {"t": 9.001, "kimden": "sinir", "kime": "masaustu", "tur": "ping-cevap", "veri": {"sira": 3, "ttl": 64}, "soz": "İyiyim. Kötü haberi hep ben verdiğim için sormuyorlar, sağ ol."}
+    ]
+  }
+]

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "duvar-sessiz-kapici",
+    "baslik": "Kapıcı duydu ama söylemiyor",
+    "kategori": "ariza",
+    "seviye": 1,
+    "ozet": "Güvenlik duvarı SYN'i sessizce atar, laptop boşluğa seslenir.",
+    "ders": "Güvenlik duvarı paketi reddetmek yerine sessizce atabilir (drop). İstemci hiçbir cevap almaz, SYN'i artan aralıklarla yineler ve sonunda zaman aşımına uğrar. 'Refused' hemen gelen bir reddi, 'timed out' ise sessizliği anlatır.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Kapıda, yağmurda"},
+      {"id": "sunucu", "ad": "Duvarın arkasındaki sunucu", "cihaz": "sunucu", "adres": "198.51.100.200", "durum": "Bana kimse gelmedi ki"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "İyi akşamlar, 3389'a bakmıştım."},
+      {"t": 1.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "İyi akşamlar dedim."},
+      {"t": 3.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "İçeride ışık yanıyor, görüyorum."},
+      {"t": 7.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "Hayır deseniz gideceğim. Hayır demeyi de çok görüyorlar."},
+      {"t": 15.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 3389, "seq": 6000, "pencere": 64240}, "soz": "Aynı numarayla beşinci deneme. Arada bir güvenlik duvarı var, hissediyorum."}
+    ]
+  },
+  {
+    "id": "dhcp-havuz-doldu",
+    "baslik": "Otelde yer yok",
+    "kategori": "ariza",
+    "seviye": 2,
+    "ozet": "DHCP havuzu dolmuştur; bir cihaz çıkınca misafire yer açılır.",
+    "ders": "DHCP sunucusunun dağıtabileceği adres sayısı sınırlıdır. Havuzda boş adres yoksa sunucu genellikle teklif göndermez, istemci keşfi tekrarlar. Misafir ağlarında kira süresini kısaltmak veya havuzu büyütmek işe yarar.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Misafir telefonu", "cihaz": "telefon", "adres": "192.168.1.199", "durum": "Lobide, bavuluyla"},
+      {"id": "tablet", "ad": "Eski tablet", "cihaz": "telefon", "adres": "192.168.1.199", "durum": "Çıkış yapıyor"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Resepsiyon, doluyuz"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Tek kişilik adres, bir gecelik."},
+      {"t": 4.100, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Resepsiyonda biri var ama bana bakmıyor."},
+      {"t": 12.300, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Kiler de olur. Alt ağın en alt katı da olur."},
+      {"t": 20.000, "kimden": "tablet", "kime": "modem", "tur": "dhcp-birakma", "veri": {"ip": "192.168.1.199", "sunucu": "192.168.1.1"}, "soz": "Ben çıkıyorum, 192.168.1.199 boşaldı. Terlikleri aldım."},
+      {"t": 28.500, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Dördüncü kez soruyorum, gözlerim dolu."},
+      {"t": 28.522, "kimden": "modem", "kime": "telefon", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.199", "sure": 3600, "sunucu": "192.168.1.1"}, "soz": "Şanslısınız, 199 şimdi boşaldı. Yalnız bir saatlik, sezondayız."},
+      {"t": 28.525, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.199", "sunucu": "192.168.1.1"}, "soz": "Çarşafı değiştirmenize gerek yok, alıyorum."},
+      {"t": 28.541, "kimden": "modem", "kime": "telefon", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.199", "sure": 3600, "sunucu": "192.168.1.1"}, "soz": "Kahvaltı yok, DNS dahil. İyi konaklamalar."}
+    ]
+  },
+  {
+    "id": "apipa-kendi-evini-yapan",
+    "baslik": "Kendi adresini kendin yap",
+    "kategori": "ariza",
+    "seviye": 2,
+    "ozet": "DHCP'den ses çıkmayınca laptop kendine 169.254 ile adres seçer.",
+    "ders": "DHCP cevap vermezse birçok işletim sistemi kendine 169.254.0.0/16 aralığından bağlantı-yerel bir adres seçer (APIPA). Seçmeden önce ARP ile adresin boş olduğunu yoklar. Bu adres internete çıkarmaz; görürsen önce DHCP sunucusuna ve kabloya bak.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "169.254.17.42", "durum": "Gecekondu mimarı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Adres dağıtan var mı?"},
+      {"t": 4.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Kimse yok mu? Yankı bile yok, o da ayrı protokol."},
+      {"t": 12.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Peki. Devlet yapmazsa vatandaş yapar."},
+      {"t": 20.000, "kimden": "laptop", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "169.254.17.42", "mac": "00:00:5e:00:53:20", "yoklama": true}, "soz": "169.254.17.42 arsasının sahibi var mı? Son çağrı."},
+      {"t": 23.000, "kimden": "laptop", "kime": "herkes", "tur": "arp-duyuru", "veri": {"ip": "169.254.17.42", "mac": "00:00:5e:00:53:20"}, "soz": "Sahibi çıkmadı, kondum. Yolu yok, internete çıkmıyor ama başımı sokacak bir adresim var."},
+      {"t": 323.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Ara sıra yine soruyorum: belediyeden biri geldi mi?"}
+    ]
+  },
+  {
+    "id": "ip-cakismasi",
+    "baslik": "Aynı eve iki tapu",
+    "kategori": "ariza",
+    "seviye": 2,
+    "ozet": "Televizyona verilen adresi masaüstü zaten elle kullanıyordur.",
+    "ders": "Elle verilmiş bir IP, DHCP havuzunun içindeyse aynı adres başka cihaza da teklif edilebilir. Yeni gelen cihaz adresi ARP ile yoklar, kullanıldığını görürse sunucuya DHCPDECLINE gönderip baştan başlar. Kalıcı çözüm, sabit adresleri havuz dışında tutmak ya da DHCP'de rezervasyon yapmaktır.",
+    "kisiler": [
+      {"id": "tv", "ad": "Televizyon", "cihaz": "tv", "adres": "192.168.1.51", "durum": "Tapusunu yeni aldı"},
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.50", "durum": "Elle yazdım, benimdir"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Belgede sorun görünmüyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "modem", "kime": "tv", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.50", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "192.168.1.50 sizindir. Defterimde boş görünüyor, defter yanılmaz."},
+      {"t": 0.050, "kimden": "tv", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.50", "mac": "00:00:5e:00:53:70", "yoklama": true}, "soz": "Eve girmeden zile basayım: 192.168.1.50'de oturan var mı?"},
+      {"t": 0.051, "kimden": "masaustu", "kime": "tv", "tur": "arp-cevap", "veri": {"ip": "192.168.1.50", "mac": "00:00:5e:00:53:25"}, "soz": "Var. Pijamalıyım, çorbam ocakta. Siz kimsiniz?"},
+      {"t": 0.060, "kimden": "tv", "kime": "herkes", "tur": "diger", "veri": {"aciklama": "DHCPDECLINE: 192.168.1.50 kullanımda, istemci adresi reddetti", "boy": 300}, "soz": "Emlakçı bey, bu evde biri çorba içiyor. Kabul etmiyorum."},
+      {"t": 10.100, "kimden": "tv", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Çorbasız bir adres rica ediyorum."},
+      {"t": 10.122, "kimden": "modem", "kime": "tv", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.51", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Yan daire: 192.168.1.51. Deftere de 'çorbalı' diye not düştüm."},
+      {"t": 10.125, "kimden": "tv", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.51", "sunucu": "192.168.1.1"}, "soz": "Kokusu geliyor ama alıyorum."},
+      {"t": 10.140, "kimden": "modem", "kime": "tv", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.51", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Güle güle oturun."}
+    ]
+  },
+  {
+    "id": "dns-servfail",
+    "baslik": "Bildiğim halde söyleyemiyorum",
+    "kategori": "ariza",
+    "seviye": 3,
+    "ozet": "Yetkili sunucu cevap vermeyince çözümleyici SERVFAIL döner.",
+    "ders": "SERVFAIL, çözümleyicinin sorguyu tamamlayamadığını söyler; adın var olup olmadığı hakkında bilgi vermez. Yetkili sunuculara ulaşılamaması ve DNSSEC doğrulama hatası sık nedenlerdir. NXDOMAIN'de ad yoktur, SERVFAIL'de cevap yoktur.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Net cevap istiyor"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Hocaya ulaşamıyor"},
+      {"id": "yetkili", "ad": "Yetkili DNS", "cihaz": "sunucu", "adres": "198.51.100.53", "durum": "Çevrimdışı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "magaza.example.org", "kayit": "A"}, "soz": "magaza.example.org nerede?"},
+      {"t": 0.002, "kimden": "dns", "kime": "yetkili", "tur": "dns-soru", "veri": {"ad": "magaza.example.org", "kayit": "A"}, "soz": "Hocam, magaza.example.org sınavda çıktı."},
+      {"t": 0.802, "kimden": "dns", "kime": "yetkili", "tur": "dns-soru", "veri": {"ad": "magaza.example.org", "kayit": "A"}, "soz": "Hocam? Öğrenci karşımda, gülümsüyorum."},
+      {"t": 2.402, "kimden": "dns", "kime": "yetkili", "tur": "dns-soru", "veri": {"ad": "magaza.example.org", "kayit": "A"}, "soz": "Hocam emekli mi oldunuz?"},
+      {"t": 4.900, "kimden": "dns", "kime": "laptop", "tur": "dns-hata", "veri": {"ad": "magaza.example.org", "kayit": "A", "cevaplar": [], "kod": "SERVFAIL"}, "soz": "SERVFAIL. Yok demiyorum, var da demiyorum. Bugün bu konuyu işlemedik."}
+    ]
+  },
+  {
+    "id": "dns-birincisi-sustu",
+    "baslik": "İnternet gitti sandılar",
+    "kategori": "ariza",
+    "seviye": 1,
+    "ozet": "Birinci DNS sunucusu susunca laptop ikinciye geçer.",
+    "ders": "DNS cevap vermezse internet bağlantısı çalıştığı hâlde siteler açılmaz. İstemci bir süre bekler, sonra yapılandırılmış öteki DNS sunucusunu dener; gecikmenin nedeni bu beklemedir. Bir IP adresine ping atabiliyor ama ad çözemiyorsan önce DNS'e bak.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Suçlu arıyor"},
+      {"id": "dns1", "ad": "Birinci DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Uzakta"},
+      {"id": "dns2", "ad": "İkinci DNS", "cihaz": "dns", "adres": "198.51.100.153", "durum": "Yedek kulübesinde ısınıyor"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Ben hep açıktım"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "dns1", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "www.example.com?"},
+      {"t": 2.000, "kimden": "laptop", "kime": "sunucu", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Numarası ezberimde olan birini arayayım: 203.0.113.10, orada mısın?"},
+      {"t": 2.024, "kimden": "sunucu", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 57}, "soz": "Buradayım. İnternet de burada. Kayıp olan rehberin."},
+      {"t": 5.000, "kimden": "laptop", "kime": "dns2", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "Birinciyi beş saniye bekledim. Sen biliyor musun?"},
+      {"t": 5.021, "kimden": "dns2", "kime": "laptop", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": ["203.0.113.10"], "kod": "NOERROR"}, "soz": "203.0.113.10! Üç yıldır bu soruyu bekliyordum!"},
+      {"t": 5.022, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 3300, "pencere": 64240}, "soz": "Yine ben. Bu sefer rehberden buldum, resmî geliyorum."}
+    ]
+  },
+  {
+    "id": "mtu-kara-delik",
+    "baslik": "Küçükler geçiyor, büyükler kayıp",
+    "kategori": "ariza",
+    "seviye": 3,
+    "ozet": "Bağlantı kurulur ama büyük paketler iz bırakmadan yok olur.",
+    "ders": "Yoldaki dar hattın gönderdiği ICMP 'paket çok büyük' mesajı engellenirse gönderici boyu küçültmesi gerektiğini öğrenemez. Bağlantı kurulur, küçük mesajlar geçer, sayfa yarıda asılı kalır. Çözüm bu ICMP mesajına izin vermek ya da yönlendiricide TCP MSS değerini düşürmektir.",
+    "kisiler": [
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.45", "durum": "Kargocu, delil arıyor"},
+      {"id": "laptop", "ad": "VPN'deki laptop", "cihaz": "laptop", "adres": "192.0.2.66", "durum": "Sayfa dönüyor, dönüyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 1000, "pencere": 64240}, "soz": "Selam, VPN'den bağlanıyorum."},
+      {"t": 0.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 443, "seq": 5000, "ack": 1001, "pencere": 65160}, "soz": "Hoş geldin, sesin tünelden geliyor."},
+      {"t": 0.045, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 1001, "ack": 5001, "pencere": 64240}, "soz": "Tüneldeyim zaten."},
+      {"t": 0.046, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 443, "seq": 1001, "ack": 5001, "boy": 200, "pencere": 64240}, "soz": "Büyük sayfayı alabilir miyim?"},
+      {"t": 0.047, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 443, "seq": 5001, "ack": 1201}, "soz": "İsteğin geldi, paketliyorum."},
+      {"t": 0.050, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 5001, "ack": 1201, "boy": 1460}, "soz": "1460 baytlık güzel bir koli yolladım."},
+      {"t": 0.350, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 5001, "ack": 1201, "boy": 1460}, "soz": "Aynı koli. Selamlar geçiyor da koliler niye geçmiyor?"},
+      {"t": 0.950, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 5001, "ack": 1201, "boy": 1460}, "soz": "Yolda biri 'büyük geldi' diyorsa da bana söylemiyorlar. ICMP'yi kim susturdu?"},
+      {"t": 2.150, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 5001, "ack": 1201, "boy": 1460}, "soz": "Dördüncü koli. Tünelin ortasında bir yerde bir koltuk takımı birikti."}
+    ]
+  },
+  {
+    "id": "iki-dhcp-sunucusu",
+    "baslik": "Bu mahallede iki muhtar var",
+    "kategori": "ariza",
+    "seviye": 3,
+    "ozet": "Masanın altına takılan ikinci modem de adres dağıtmaya başlar.",
+    "ders": "Aynı ağda izinsiz ikinci bir DHCP sunucusu varsa istemciler iki teklif alabilir ve çoğu ilk geleni seçer. Yanlış ağ geçidi ya da DNS dağıtılırsa bazı cihazlar çalışır, bazıları çalışmaz. Yönetilen anahtarlarda DHCP snooping, yetkisiz sunucuların tekliflerini engeller.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.140", "durum": "İlk gülümseyene inanır"},
+      {"id": "modem", "ad": "Asıl yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Seçilmiş muhtar"},
+      {"id": "korsan", "ad": "Masa altındaki modem", "cihaz": "yonlendirici", "adres": "192.168.1.254", "durum": "Kendini ilan etti"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "İkametgâh alacaktım, muhtar kim?"},
+      {"t": 0.006, "kimden": "korsan", "kime": "laptop", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.140", "sure": 7200, "sunucu": "192.168.1.254"}, "soz": "Benim! 192.168.1.140 senin. Ağ geçidi de benim, ileride ne var ben de bilmiyorum."},
+      {"t": 0.024, "kimden": "modem", "kime": "laptop", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.28", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Bir dakika, muhtar benim. Adresin boş olduğunu kontrol ediyordum."},
+      {"t": 0.026, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.140", "sunucu": "192.168.1.254"}, "soz": "İlk cevap verenle ilerliyorum. Hızlı olan haklıdır."},
+      {"t": 0.033, "kimden": "korsan", "kime": "laptop", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.140", "sure": 7200, "sunucu": "192.168.1.254"}, "soz": "Onaylandı. Mührüm patatesten ama basıyor."},
+      {"t": 0.500, "kimden": "laptop", "kime": "korsan", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "DNS olarak da seni yazmışlar. www.example.com nerede?"},
+      {"t": 0.504, "kimden": "korsan", "kime": "laptop", "tur": "dns-hata", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": [], "kod": "SERVFAIL"}, "soz": "SERVFAIL. İnternet kablomu takmadılar. Ama mahalle içinde çok sevilirim."}
+    ]
+  },
+  {
+    "id": "gecit-ortada-yok",
+    "baslik": "Kapı vardı burada",
+    "kategori": "ariza",
+    "seviye": 2,
+    "ozet": "Yerel yazıcı cevap verir ama ağ geçidinin MAC'i bulunamaz.",
+    "ders": "Dış ağa giden her paket önce ağ geçidine teslim edilir ve bunun için geçidin MAC adresi gerekir. ARP sorusu cevapsız kalırsa paket hiç yola çıkamaz. Yerel cihazlara ulaşılıp dışarı çıkılamıyorsa geçide, kabloya ve ağ ayarına bakılır.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Çıkış arıyor"},
+      {"id": "yazici", "ad": "Yazıcı", "cihaz": "yazici", "adres": "192.168.1.60", "durum": "Ben dışarı hiç çıkmam"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.1", "mac": "00:00:5e:00:53:25"}, "soz": "192.168.1.1, dışarı çıkacağım, kapıyı açar mısın?"},
+      {"t": 1.000, "kimden": "masaustu", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.1", "mac": "00:00:5e:00:53:25"}, "soz": "Kapı? Dün tam burada bir kapı vardı."},
+      {"t": 2.000, "kimden": "masaustu", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.1", "mac": "00:00:5e:00:53:25"}, "soz": "Duvarları yokluyorum. Üçüncü tur."},
+      {"t": 4.000, "kimden": "masaustu", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.60", "mac": "00:00:5e:00:53:25"}, "soz": "Yazıcı, sen burada mısın bari?"},
+      {"t": 4.004, "kimden": "yazici", "kime": "masaustu", "tur": "arp-cevap", "veri": {"ip": "192.168.1.60", "mac": "00:00:5e:00:53:60"}, "soz": "Buradayım. Kapının fişini süpürge için çektiler, on dakika oldu."},
+      {"t": 4.005, "kimden": "masaustu", "kime": "yazici", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Demek içeride mahsur kaldık. Seninle."},
+      {"t": 4.009, "kimden": "yazici", "kime": "masaustu", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 64}, "soz": "Vakit geçsin diye test sayfası basabilirim."}
+    ]
+  },
+  {
+    "id": "sunucu-hafiza-kaybi",
+    "baslik": "Siz kimdiniz?",
+    "kategori": "ariza",
+    "seviye": 3,
+    "ozet": "Sunucu yeniden başlar, laptop eski bağlantıdan konuşmayı sürdürür.",
+    "ders": "TCP bağlantısının durumu iki uçta da bellekte tutulur. Bir taraf aniden yeniden başlarsa öteki bağlantıyı hâlâ açık sanır; buna yarı açık bağlantı denir. Yeniden başlayan makine tanımadığı bağlantıdan veri alınca RST gönderir ve istemcinin yeni bağlantı kurması gerekir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Üç saatlik muhabbetin ortasında"},
+      {"id": "sunucu", "ad": "Veritabanı sunucusu", "cihaz": "sunucu", "adres": "192.168.1.11", "durum": "Uyandım, tarih kaç?"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 5432, "seq": 41000, "ack": 73000, "boy": 90}, "soz": "Nerede kalmıştık, sipariş tablosunu anlatıyordun."},
+      {"t": 0.003, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 5432, "seq": 73000, "ack": 41090, "boy": 600}, "soz": "Evet, 600 baytlık bir hikâye var, dinle."},
+      {"t": 0.004, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 5432, "seq": 41090, "ack": 73600}, "soz": "Dinledim. Bir kahve alıp geliyorum."},
+      {"t": 95.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 5432, "seq": 41090, "ack": 73600, "boy": 75}, "soz": "Geldim. Peki o müşteri parayı ödemiş mi?"},
+      {"t": 95.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-rst", "veri": {"port": 5432, "seq": 73600, "boy": 0}, "soz": "Pardon, tanışıyor muyuz? Benim bütün hayatım bir dakika önce başladı."},
+      {"t": 96.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 5432, "seq": 15000, "pencere": 64240}, "soz": "Baştan alalım. Merhaba, ben laptop."},
+      {"t": 96.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 5432, "seq": 28000, "ack": 15001, "pencere": 65160}, "soz": "Memnun oldum. Yüzünüz hiç tanıdık gelmedi."},
+      {"t": 96.002, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 5432, "seq": 15001, "ack": 28001, "pencere": 64240}, "soz": "Neyse ki tablolar diskteydi."}
+    ]
+  }
+]

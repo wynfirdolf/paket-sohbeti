@@ -75,6 +75,12 @@
       'Adresimden memnunum, sözleşmeyi yenileyelim.',
       'Aynı adreste devam etmek istiyorum. Komşular da memnun.'
     ],
+    'dhcp-istek:hatirlama': [
+      '{ip} eskiden benimdi, yine benim olsun.',
+      'Beni hatırladın mı? {ip}, aynı masa.',
+      'Keşfe gerek yok, adresimi biliyorum. Onaylarsan geçiyorum.',
+      'Eski adresimle geldim, hâlâ geçerli mi?'
+    ],
     'dhcp-onay': [
       '{ip} senin. Süre: {sure}. Hayırlı olsun.',
       'Onaylandı. {ip} üzerine kayıtlı.',
@@ -112,6 +118,12 @@
       'Adı tanıyorum, {kayit} kaydını tanımıyorum.',
       'Kayıt sayfası var, içi boş.',
       'Bu soruya verecek cevabım yok. Ad doğru, tür yanlış kapı.'
+    ],
+    'dns-cevap:yonlendirme': [
+      'Bunu ben bilmem, bilen birini göstereyim.',
+      'Yanlış kapı değil ama son kapı da değil. Şu sunucuya sor.',
+      '{ad} için adres bende yok, yetkilisinin adı var.',
+      'Seni bir alt kata yönlendiriyorum.'
     ],
     'dns-cevap:sigmadi': [
       'Cevap uzun, buraya sığmadı. TCP’den sor.',
@@ -282,6 +294,12 @@
       'Yaşıyor musun diye baktım.',
       'Bir şey demeyeceğim, hatta mısın diye soruyorum.',
       'Uzun sessizlik oldu. Aramız iyi, değil mi?'
+    ],
+    'tcp-canli-mi:yoklama': [
+      'Yer açıldı mı? Bir şey göndermiyorum, soruyorum.',
+      'Hâlâ dolu musun?',
+      'Tamponu merak ettim, acelem yok. Biraz var.',
+      'Kapıdayım. Açılınca haber ver.'
     ],
     'tls-istemci': [
       '{sni} ile özel konuşacaktım. Bildiğim şifre takımları ekte.',
@@ -464,12 +482,16 @@
     var v = o.veri || {}, kod;
     switch (o.tur) {
       case 'arp-soru': case 'ndp-soru': return v.yoklama ? 'yoklama' : '';
-      case 'dhcp-istek': return v.yenileme ? 'yenileme' : '';
+      case 'dhcp-istek': 
+        // Sunucu kimliği yalnızca bir teklif seçilirken yazılır (RFC 2131)
+        if (v.yenileme || (v.ip && !v.sunucu && o.kime !== 'herkes')) return 'yenileme';
+        return v.ip && !v.sunucu ? 'hatirlama' : '';
       case 'dns-cevap':
-        if (Array.isArray(v.cevaplar) && !v.cevaplar.length) return v.kesildi ? 'sigmadi' : 'bos';
+        if (Array.isArray(v.cevaplar) && !v.cevaplar.length) return v.kesildi ? 'sigmadi' : v.yonlendirme ? 'yonlendirme' : 'bos';
         return '';
       case 'ssdp': return v.yontem === 'M-SEARCH' ? 'arama' : /byebye/i.test(v.durum || '') ? 'veda' : '';
       case 'tcp-ack': return v.canliCevabi ? 'canli' : v.pencereAcildi ? 'acildi' : v.pencereGuncelleme ? 'pencere' : o.adet > 1 ? 'coklu' : '';
+      case 'tcp-canli-mi': return v.pencereYoklama ? 'yoklama' : '';
       case 'tcp-veri': return o.adet > 1 ? 'coklu' : v.sirasiz ? 'sirasiz' : v.pencereYoklama ? 'yoklama' : '';
       case 'tcp-tekrar': return /^SYN/.test(v.tekrarlanan || '') ? 'syn' : o.adet > 1 ? 'coklu' : '';
       case 'quic': return v.paketTuru && v.paketTuru !== '1-RTT' ? 'tanisma' : o.adet > 1 ? 'coklu' : '';
@@ -558,12 +580,14 @@
     'dhcp-teklif': 'DHCP Offer: Sunucu, istemciye kullanabileceği bir IP adresi ve ağ ayarları önerdi. Adres henüz kesinleşmedi.',
     'dhcp-istek': 'DHCP Request: İstemci belirli bir adresi istedi. Birden çok teklif geldiyse diğer sunucular da bu yayından seçilmediklerini anlar.',
     'dhcp-istek:yenileme': 'DHCP Request (yenileme): İstemci, elindeki adresin kira süresini uzatmak istedi. Bu genellikle sürenin yarısında yapılır.',
+    'dhcp-istek:hatirlama': 'DHCP Request: İstemci daha önce kullandığı adresi, keşif yapmadan yayınla istedi. Ağa yeniden bağlanınca ya da kira süresinin sonuna yaklaşınca görülür.',
     'dhcp-onay': 'DHCP ACK: Sunucu isteği onayladı. İstemci bildirilen süre boyunca adresi ve gönderilen ağ ayarlarını kullanabilir.',
     'dhcp-ret': 'DHCP NAK: Sunucu isteği reddetti. İstenen adres bu ağ için geçersiz ya da kirası sona ermiş olabilir; istemci keşfe baştan başlar.',
     'dhcp-birakma': 'DHCP Release: İstemci adresini süresi dolmadan geri verdi. Sunucu bu iletiye cevap vermez.',
     'dns-soru': 'DNS sorgusu: Cihaz bir alan adına ait kaydı sordu. A kaydı IPv4, AAAA kaydı IPv6 adresi verir. Klasik DNS şifresizdir; yoldaki biri sorulan adı görebilir.',
     'dns-cevap': 'DNS cevabı: Sunucu istenen kayıtları döndürdü. Cihaz cevabı, kayıttaki yaşam süresi (TTL) boyunca önbellekte tutabilir.',
     'dns-cevap:bos': 'Boş DNS cevabı (NODATA): Hata yok, ancak sorulan türde kayıt dönmedi. Örneğin adın yalnızca IPv4 adresi varken AAAA sorulduğunda görülür.',
+    'dns-cevap:yonlendirme': 'DNS yönlendirmesi: Sunucu adresi vermedi, bu alandan sorumlu DNS sunucularını gösterdi. Çözümleyici sıradaki soruyu onlardan birine sorar.',
     'dns-cevap:sigmadi': 'Kesilmiş DNS cevabı: Cevap UDP iletisine sığmadığı için TC işareti kondu. İstemci aynı soruyu TCP üstünden yineler.',
     'dns-yok': 'NXDOMAIN: DNS’e göre bu ad hiçbir kayıt türü için yok. En sık nedeni yazım hatası ya da kaydı silinmiş bir addır.',
     'dns-hata': 'DNS hatası: Sunucu soruyu cevaplayamadı. SERVFAIL çözümleme sırasında sorun çıktığını, REFUSED sunucunun soruyu cevaplamayı reddettiğini gösterir.',
@@ -592,6 +616,7 @@
     'tcp-cift-ack:coklu': 'Art arda yinelenen ACK’ler: Alıcı aynı noktada bekliyor. Üç yinelenen ACK, gönderenin süre dolmadan yeniden göndermesini (hızlı yeniden gönderim) tetikler.',
     'tcp-sifir-pencere': 'Sıfır pencere: Alıcının tamponu doldu ve gönderenden durmasını istedi. Neden çoğunlukla ağ değil, veriyi yeterince hızlı okumayan uygulamadır.',
     'tcp-canli-mi': 'TCP keep-alive: Boştaki bağlantının hâlâ açık olup olmadığı yoklandı. Paket, zaten onaylanmış son sıra numarasını kullanır.',
+    'tcp-canli-mi:yoklama': 'Sıfır pencere yoklaması: Alıcı yer kalmadığını bildirmişti. Gönderen, onaylanmış son sıra numarasıyla boş bir paket yollayıp pencerenin açılıp açılmadığını sordu.',
     'tls-istemci': 'TLS ClientHello: İstemci desteklediği sürümleri ve şifre takımlarını bildirdi. Bağlanmak istediği alan adı (SNI) genellikle bu iletide açık görünür.',
     'tls-sunucu': 'TLS ServerHello: Sunucu kullanılacak sürümü ve şifre takımını seçti. TLS 1.3’te bundan sonraki el sıkışma iletileri şifrelidir.',
     'tls-sunucu:yeniden': 'HelloRetryRequest: Sunucu, istemcinin gönderdiği anahtar payını kullanamadı ve başka bir grupla yeniden ClientHello istedi.',
@@ -602,7 +627,7 @@
     'tls-veri:coklu': 'Art arda şifreli TLS verisi: İçerik okunamaz; paket sayısı, boyutu ve zamanı görülür. Burada tek satırda toplandı.',
     'tls-veri:elsikisma': 'TLS el sıkışmasının ara adımı: Taraflar sertifika, anahtar ya da "artık şifreliyoruz" bilgisini paylaşıyor.',
     'http-istek': 'HTTP isteği: İstemci bir kaynak istedi. Bu bağlantı şifresizdir; adres yolu, başlıklar ve gövde yoldaki herkesçe okunabilir.',
-    'http-cevap': 'HTTP cevabı: Sunucu isteği başarıyla karşıladı (2xx). İçerik şifresiz gönderildi.',
+    'http-cevap': 'HTTP cevabı: Sunucu isteği başarıyla karşıladı (2xx). Bu bağlantı şifresizdir.',
     'http-cevap:ara': 'HTTP ara cevabı (1xx): Sunucu isteği aldı, asıl cevap daha sonra gelecek.',
     'http-cevap:yon': 'HTTP yönlendirmesi (3xx): Sunucu istemciyi başka bir adrese gönderdi. Sık görülen örnek, http’den https’ye geçiştir.',
     'http-cevap:degismedi': 'HTTP 304 Not Modified: İstemcinin önbelleğindeki kopya hâlâ geçerli, bu yüzden gövde yeniden gönderilmedi.',
@@ -643,7 +668,7 @@
     sira: 'Sıra', ttl: 'TTL', neden: 'Neden', mtu: 'En büyük paket (MTU)', gecikmeMs: 'Gidiş dönüş', aciklama: 'Açıklama', vlan: 'VLAN', katman: 'Katman (stratum)',
     paketTuru: 'Paket türü', durum: 'Bildirim', kacinci: 'Kaçıncı yineleme', tekrarlanan: 'Yeniden gönderilen', ilgiliHedef: 'İlgili hedef', ilgiliProtokol: 'İlgili protokol',
     ilgiliPort: 'İlgili port', parcaKaymasi: 'Parça kayması', sonParca: 'Son parça', ilkParca: 'İlk parça', soruSayisi: 'Soru sayısı', yoklama: 'Çakışma yoklaması',
-    yenileme: 'Kira yenileme', kesildi: 'Kesilmiş (TC)', tcp: 'TCP üstünden', ech: 'ECH uzantısı', yenidenDene: 'HelloRetryRequest', sifreli: 'İçeriği şifreli', tahmin: 'Tahmin',
+    yenileme: 'Kira yenileme', kesildi: 'Kesilmiş (TC)', yonlendirme: 'Yönlendirme', tcp: 'TCP üstünden', ech: 'ECH uzantısı', yenidenDene: 'HelloRetryRequest', sifreli: 'İçeriği şifreli', tahmin: 'Tahmin',
     sirasiz: 'Sırasız', oncesiEksik: 'Öncesi kayıtta yok', pencereYoklama: 'Pencere yoklaması', pencereGuncelleme: 'Pencere güncellemesi', pencereAcildi: 'Pencere yeniden açıldı',
     canliCevabi: 'Keep-alive cevabı', yonlendirici: 'Yönlendirici', istenmeden: 'Sorulmadan'
   };

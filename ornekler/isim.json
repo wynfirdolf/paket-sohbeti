@@ -1,0 +1,165 @@
+[
+  {
+    "id": "dns-ilk-soru",
+    "baslik": "Rehbere sorma vakti",
+    "kategori": "isim",
+    "seviye": 1,
+    "ozet": "Laptop bir adın hem IPv4 hem IPv6 adresini öğrenir.",
+    "ders": "DNS, alan adlarını adreslere çevirir. A kaydı IPv4, AAAA kaydı IPv6 adresi verir ve bunlar ayrı sorgulardır. Klasik DNS sorguları çoğunlukla UDP 53 üzerinden gider.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Sekme açıyor, 47 oldu"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Rehberi ezberledim, sorun"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "www.example.com nerede oturuyor? Eski usul adresi lazım."},
+      {"t": 0.001, "kimden": "laptop", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "AAAA"}, "soz": "Yenisini de alayım, uzun olanı."},
+      {"t": 0.022, "kimden": "dns", "kime": "laptop", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": ["203.0.113.10"], "kod": "NOERROR"}, "soz": "203.0.113.10. Hiç gitmedim ama ezberim kuvvetlidir."},
+      {"t": 0.024, "kimden": "dns", "kime": "laptop", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "AAAA", "cevaplar": ["2001:db8:2::10"], "kod": "NOERROR"}, "soz": "2001:db8:2::10. Bunu tek nefeste söylerim, alkış beklemem."}
+    ]
+  },
+  {
+    "id": "dns-takma-ad-zinciri",
+    "baslik": "Onun asıl adı başka",
+    "kategori": "isim",
+    "seviye": 2,
+    "ozet": "Bir ad başka ada, o da başka ada çıkar; en sonda adres vardır.",
+    "ders": "CNAME kaydı bir adın başka bir adın takma adı olduğunu söyler. Çözümleyici zinciri takip eder ve genellikle bütün halkaları son adresle birlikte tek cevapta döner. İçerik dağıtım ağlarında (CDN) çok görülür.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Kısa cevap seviyor"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Akraba ilişkilerinde uzman"},
+      {"id": "sunucu", "ad": "Dağıtım sunucusu", "cihaz": "sunucu", "adres": "198.51.100.80", "durum": "Üç adı var, tek işi"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "resim.example.com", "kayit": "A"}, "soz": "resim.example.com kim? Tek kelimeyle lütfen."},
+      {"t": 0.031, "kimden": "dns", "kime": "telefon", "tur": "dns-cevap", "veri": {"ad": "resim.example.com", "kayit": "A", "cevaplar": ["CNAME resim.example.net", "CNAME kenar7.example.net", "A 198.51.100.80"], "kod": "NOERROR"}, "soz": "Asıl adı resim.example.net, ona da mahallede kenar7 derler, o da 198.51.100.80'de oturur."},
+      {"t": 0.033, "kimden": "telefon", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 7000, "pencere": 65535}, "soz": "Merhaba, sizi bana üç farklı isimle anlattılar."},
+      {"t": 0.051, "kimden": "sunucu", "kime": "telefon", "tur": "tcp-synack", "veri": {"port": 443, "seq": 31000, "ack": 7001, "pencere": 65535}, "soz": "Hepsi benim. Uzun hikâye, vergiyle ilgisi yok."},
+      {"t": 0.052, "kimden": "telefon", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 7001, "ack": 31001, "pencere": 65535}, "soz": "Ben size yine resim diyeceğim."}
+    ]
+  },
+  {
+    "id": "dns-boyle-biri-yok",
+    "baslik": "Bu numara kullanılmamaktadır",
+    "kategori": "isim",
+    "seviye": 1,
+    "ozet": "Bir harf fazla yazılan ad için NXDOMAIN cevabı gelir.",
+    "ders": "NXDOMAIN, sorulan adın DNS'te hiç bulunmadığını söyler; sunucunun kapalı olmasıyla aynı şey değildir. Bu olumsuz cevap da bir süre önbellekte tutulur. O yüzden yeni açılan bir ad, daha önce sorulduysa hemen görünmeyebilir.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Klavyesi hızlı, kendisi değil"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Yoksa yok derim"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "wwww.example.com", "kayit": "A"}, "soz": "wwww.example.com acil lazım."},
+      {"t": 0.038, "kimden": "dns", "kime": "masaustu", "tur": "dns-yok", "veri": {"ad": "wwww.example.com", "kayit": "A", "cevaplar": [], "kod": "NXDOMAIN"}, "soz": "Böyle biri yok. Dördüncü w'yi neden eklediğini de sormuyorum."},
+      {"t": 4.100, "kimden": "masaustu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "wwww.example.com", "kayit": "A"}, "soz": "Bir daha bak, belki bu arada doğmuştur."},
+      {"t": 4.102, "kimden": "dns", "kime": "masaustu", "tur": "dns-yok", "veri": {"ad": "wwww.example.com", "kayit": "A", "cevaplar": [], "kod": "NXDOMAIN"}, "soz": "Yokluğunu da ezberledim. Bakmadan söylüyorum: yok."},
+      {"t": 9.500, "kimden": "masaustu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "Klavye takılmış. Üç w ile alalım."},
+      {"t": 9.521, "kimden": "dns", "kime": "masaustu", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": ["203.0.113.10"], "kod": "NOERROR"}, "soz": "203.0.113.10. Klavyeye geçmiş olsun."}
+    ]
+  },
+  {
+    "id": "dns-onbellekten",
+    "baslik": "Demin sordular onu",
+    "kategori": "isim",
+    "seviye": 2,
+    "ozet": "İlk soru uzağa gider, ikincisi önbellekten anında cevaplanır.",
+    "ders": "Çözümleyici, aldığı cevabı kaydın TTL süresi boyunca önbellekte tutar. Bu sürede gelen aynı sorular yetkili sunucuya gitmez ve daha hızlı cevaplanır. Kayıt değiştirildiğinde eski cevabın bir süre daha görünmesinin nedeni de budur.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "İlk soran o"},
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Hep ikinci ama hep hızlı"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.168.1.1", "durum": "Kaynağımı açıklamam"},
+      {"id": "yetkili", "ad": "Yetkili DNS", "cihaz": "sunucu", "adres": "198.51.100.53", "durum": "Aslı bendedir"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "blog.example.org", "kayit": "A"}, "soz": "blog.example.org'u biliyor musun?"},
+      {"t": 0.001, "kimden": "dns", "kime": "yetkili", "tur": "dns-soru", "veri": {"ad": "blog.example.org", "kayit": "A"}, "soz": "Hocam blog.example.org neydi? Çocuk soruyor, bilmiyorum diyemedim."},
+      {"t": 0.044, "kimden": "yetkili", "kime": "dns", "tur": "dns-cevap", "veri": {"ad": "blog.example.org", "kayit": "A", "cevaplar": ["203.0.113.44"], "kod": "NOERROR"}, "soz": "203.0.113.44. TTL 300: beş dakika aklında tutabilirsin."},
+      {"t": 0.045, "kimden": "dns", "kime": "laptop", "tur": "dns-cevap", "veri": {"ad": "blog.example.org", "kayit": "A", "cevaplar": ["203.0.113.44"], "kod": "NOERROR"}, "soz": "203.0.113.44. Dilimin ucundaydı."},
+      {"t": 60.000, "kimden": "telefon", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "blog.example.org", "kayit": "A"}, "soz": "blog.example.org?"},
+      {"t": 60.001, "kimden": "dns", "kime": "telefon", "tur": "dns-cevap", "veri": {"ad": "blog.example.org", "kayit": "A", "cevaplar": ["203.0.113.44"], "kod": "NOERROR"}, "soz": "203.0.113.44. Bir milisaniye. 240 saniye daha böyle zekiyim."}
+    ]
+  },
+  {
+    "id": "dns-kokten-yetkiliye",
+    "baslik": "Ben bilmem, abime sor",
+    "kategori": "isim",
+    "seviye": 3,
+    "ozet": "Çözümleyici kökten başlayıp yetkili sunucuya kadar yönlendirilir.",
+    "ders": "Önbelleği boş bir çözümleyici önce kök sunucuya, sonra üst alan (.com) sunucusuna, sonra alanın yetkili sunucusuna sorar. İlk ikisi adresi vermez, sıradaki sunucuları gösterir. Bu yönlendirmeler de önbelleğe alındığı için yolculuğun tamamı her sorguda yapılmaz.",
+    "kisiler": [
+      {"id": "dns", "ad": "Çözümleyici", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Bugün hafızası boş"},
+      {"id": "kok", "ad": "Kök sunucu", "cihaz": "sunucu", "adres": "198.51.100.1", "durum": "Ayrıntıya girmez"},
+      {"id": "com", "ad": ".com sunucusu", "cihaz": "sunucu", "adres": "198.51.100.2", "durum": "Milyonlarca çocuğu var"},
+      {"id": "yetkili", "ad": "Yetkili DNS", "cihaz": "sunucu", "adres": "198.51.100.53", "durum": "Son merci"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "dns", "kime": "kok", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "Büyüğümsünüz diye size geldim: www.example.com nerede?"},
+      {"t": 0.018, "kimden": "kok", "kime": "dns", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": [], "kod": "NOERROR", "yonlendirme": true}, "soz": "Ben noktadan sonrasına bakarım. .com'a git, selamımı söyle."},
+      {"t": 0.019, "kimden": "dns", "kime": "com", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "Beni kök gönderdi. www.example.com'u arıyorum."},
+      {"t": 0.040, "kimden": "com", "kime": "dns", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": [], "kod": "NOERROR", "yonlendirme": true}, "soz": "example.com benim kayıtlı ama evin içini bilmem. Yetkilisi 198.51.100.53."},
+      {"t": 0.041, "kimden": "dns", "kime": "yetkili", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "Üçüncü gişedeyim. Lütfen fotokopi istemeyin."},
+      {"t": 0.066, "kimden": "yetkili", "kime": "dns", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": ["203.0.113.10"], "kod": "NOERROR"}, "soz": "Doğru gişe. 203.0.113.10, yetkili cevaptır, kaşesi üzerinde."}
+    ]
+  },
+  {
+    "id": "mdns-yazici-local",
+    "baslik": "Sahibinden .local",
+    "kategori": "isim",
+    "seviye": 2,
+    "ozet": "Laptop, DNS sunucusu olmadan yazıcının adını yerel ağa sorar.",
+    "ders": "mDNS, .local ile biten adları merkezi sunucu olmadan yerel ağda çözer. Soru UDP 5353 üzerinden çoklu yayınla gider ve adın sahibi kendisi cevap verir. Normal kurulumda bu mesajlar yönlendiricinin ötesine geçmez.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Çıktı alacak, umutlu"},
+      {"id": "yazici", "ad": "Yazıcı", "cihaz": "yazici", "adres": "192.168.1.60", "durum": "Aracı istemiyorum"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "mdns-soru", "veri": {"ad": "yazici.local"}, "soz": "yazici.local diye biri varsa kendisi konuşsun, DNS'i karıştırmayalım."},
+      {"t": 0.034, "kimden": "yazici", "kime": "herkes", "tur": "mdns-cevap", "veri": {"ad": "yazici.local"}, "soz": "Buradayım, 192.168.1.60. Herkese duyurdum ki bir daha sormayın."},
+      {"t": 0.036, "kimden": "laptop", "kime": "yazici", "tur": "tcp-syn", "veri": {"port": 631, "seq": 400, "pencere": 64240}, "soz": "Kapı 631'den geliyorum, elimde tek sayfa var."},
+      {"t": 0.039, "kimden": "yazici", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 631, "seq": 9000, "ack": 401, "pencere": 8192}, "soz": "Herkes öyle diyor, arkasından 80 sayfa çıkıyor. Gel."},
+      {"t": 0.040, "kimden": "laptop", "kime": "yazici", "tur": "tcp-ack", "veri": {"port": 631, "seq": 401, "ack": 9001, "pencere": 64240}, "soz": "Arkalı önlü olursa 40."}
+    ]
+  },
+  {
+    "id": "dns-tersten-sorma",
+    "baslik": "Bu numara kimin?",
+    "kategori": "isim",
+    "seviye": 3,
+    "ozet": "Sunucu, günlükte gördüğü IP adresinin adını ters sorguyla arar.",
+    "ders": "Ters DNS, IP adresinden ada gider ve PTR kaydı kullanır. IPv4 adresinin sekizlileri ters çevrilip sonuna in-addr.arpa eklenir. PTR kaydı isteğe bağlıdır ve tek başına kimlik kanıtı sayılmaz.",
+    "kisiler": [
+      {"id": "sunucu", "ad": "Günlük sunucusu", "cihaz": "sunucu", "adres": "192.0.2.15", "durum": "Kim aradı, not alıyor"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Tersten de bilirim"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "25.113.0.203.in-addr.arpa", "kayit": "PTR"}, "soz": "203.0.113.25 beni aramış. Numarayı tersten okuyorum, usul böyleymiş."},
+      {"t": 0.027, "kimden": "dns", "kime": "sunucu", "tur": "dns-cevap", "veri": {"ad": "25.113.0.203.in-addr.arpa", "kayit": "PTR", "cevaplar": ["posta.example.net"], "kod": "NOERROR"}, "soz": "posta.example.net diye kayıtlı. Kayıt beyana tabidir."},
+      {"t": 0.029, "kimden": "sunucu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "posta.example.net", "kayit": "A"}, "soz": "Beyana inanmam. Düzünden de soruyorum."},
+      {"t": 0.052, "kimden": "dns", "kime": "sunucu", "tur": "dns-cevap", "veri": {"ad": "posta.example.net", "kayit": "A", "cevaplar": ["203.0.113.25"], "kod": "NOERROR"}, "soz": "203.0.113.25. İki ifade tutuyor."},
+      {"t": 1.300, "kimden": "sunucu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "99.100.51.198.in-addr.arpa", "kayit": "PTR"}, "soz": "Bir de 198.51.100.99 var, gece üçte aramış."},
+      {"t": 1.334, "kimden": "dns", "kime": "sunucu", "tur": "dns-yok", "veri": {"ad": "99.100.51.198.in-addr.arpa", "kayit": "PTR", "cevaplar": [], "kod": "NXDOMAIN"}, "soz": "Ad kaydı yok. Gizemli takılıyor ya da kimse doldurmamış, genelde ikincisi."}
+    ]
+  },
+  {
+    "id": "dns-posta-kutusu-nerede",
+    "baslik": "Mektubu kime bırakayım?",
+    "kategori": "isim",
+    "seviye": 3,
+    "ozet": "Posta sunucusu, alıcı alanın mektup kabul eden sunucusunu bulur.",
+    "ders": "MX kaydı bir alan adının e-postasını hangi sunucuların kabul ettiğini gösterir. Tercih değeri küçük olan önce denenir. MX bir ad döndürür, gönderici bu adın adresini ayrıca öğrenip TCP 25 ile bağlanır.",
+    "kisiler": [
+      {"id": "postaci", "ad": "Gönderen posta sunucusu", "cihaz": "sunucu", "adres": "192.0.2.25", "durum": "Çantası dolu"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Kapıcının adını da bilirim"},
+      {"id": "alici", "ad": "Alıcı posta sunucusu", "cihaz": "sunucu", "adres": "203.0.113.25", "durum": "Önce kendini tanıt"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "postaci", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "example.net", "kayit": "MX"}, "soz": "example.net'e mektup var. Kapıyı kim açıyor?"},
+      {"t": 0.030, "kimden": "dns", "kime": "postaci", "tur": "dns-cevap", "veri": {"ad": "example.net", "kayit": "MX", "cevaplar": ["10 posta.example.net", "20 yedek.example.net"], "kod": "NOERROR"}, "soz": "Önce posta.example.net. Açmazsa yedek.example.net. Küçük numara kıdemlidir."},
+      {"t": 0.031, "kimden": "postaci", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "posta.example.net", "kayit": "A"}, "soz": "Ad güzel de otobüs ada gitmiyor. Adresi?"},
+      {"t": 0.050, "kimden": "dns", "kime": "postaci", "tur": "dns-cevap", "veri": {"ad": "posta.example.net", "kayit": "A", "cevaplar": ["203.0.113.25"], "kod": "NOERROR"}, "soz": "203.0.113.25. Yolu tarif edemem, ben sadece rehberim."},
+      {"t": 0.052, "kimden": "postaci", "kime": "alici", "tur": "tcp-syn", "veri": {"port": 25, "seq": 1200, "pencere": 64240}, "soz": "Tık tık. Kapı 25, postacı."},
+      {"t": 0.080, "kimden": "alici", "kime": "postaci", "tur": "tcp-synack", "veri": {"port": 25, "seq": 88000, "ack": 1201, "pencere": 65160}, "soz": "Kapı açık. Reklamsa baştan söyle."},
+      {"t": 0.081, "kimden": "postaci", "kime": "alici", "tur": "tcp-ack", "veri": {"port": 25, "seq": 1201, "ack": 88001, "pencere": 64240}, "soz": "Zarfın içine bakmam. Dışında yüzde 80 indirim yazıyor sadece."}
+    ]
+  }
+]

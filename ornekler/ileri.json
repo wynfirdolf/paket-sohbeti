@@ -1,0 +1,173 @@
+[
+  {
+    "id": "mutlu-gozler-yarisi",
+    "baslik": "İlk açan kapı kazanır",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "IPv6 gecikince laptop IPv4'ü de dener ve ilk bağlananı kullanır.",
+    "ders": "Happy Eyeballs yöntemi, IPv6 ve IPv4 bağlantılarını kısa bir arayla başlatıp ilk kurulanı kullanır. Güncel öneride (RFC 8305) denemeler arası bekleme 250 milisaniyedir ve IPv6 önce denenir. Böylece bozuk IPv6 yolu kullanıcıya uzun bekleme olarak yansımaz.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "İki kapıyı birden çalıyor"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Taraf tutmam"},
+      {"id": "s6", "ad": "Sunucu (IPv6)", "cihaz": "sunucu", "adres": "2001:db8:2::10", "durum": "Geliyorum, geliyorum"},
+      {"id": "s4", "ad": "Sunucu (IPv4)", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Emekli olacaktı, 1995'ten beri olacaktı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "AAAA"}, "soz": "Yeni adresi?"},
+      {"t": 0.001, "kimden": "laptop", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "www.example.com", "kayit": "A"}, "soz": "Eskisini de ver, tedbir."},
+      {"t": 0.020, "kimden": "dns", "kime": "laptop", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "AAAA", "cevaplar": ["2001:db8:2::10"], "kod": "NOERROR"}, "soz": "Yenisi: 2001:db8:2::10."},
+      {"t": 0.021, "kimden": "dns", "kime": "laptop", "tur": "dns-cevap", "veri": {"ad": "www.example.com", "kayit": "A", "cevaplar": ["203.0.113.10"], "kod": "NOERROR"}, "soz": "Eskisi: 203.0.113.10. İkisi de aynı kapı, bahisler açık."},
+      {"t": 0.022, "kimden": "laptop", "kime": "s6", "tur": "tcp-syn", "veri": {"port": 443, "seq": 1000, "pencere": 64800}, "soz": "IPv6, öncelik senin. Çeyrek saniyen var."},
+      {"t": 0.272, "kimden": "laptop", "kime": "s4", "tur": "tcp-syn", "veri": {"port": 443, "seq": 2000, "pencere": 64240}, "soz": "Süre doldu. IPv4, sen de koş."},
+      {"t": 0.296, "kimden": "s4", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 443, "seq": 7000, "ack": 2001, "pencere": 65160}, "soz": "Buradayım evlat. Yirmi dört milisaniye, dizim ağrımasa on."},
+      {"t": 0.297, "kimden": "laptop", "kime": "s4", "tur": "tcp-ack", "veri": {"port": 443, "seq": 2001, "ack": 7001, "pencere": 64240}, "soz": "Kazandın. Emeklilik yine ertelendi."},
+      {"t": 0.410, "kimden": "s6", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 443, "seq": 9000, "ack": 1001, "pencere": 64260}, "soz": "Geldim! Yol yapımı vardı! Geç mi kaldım?"},
+      {"t": 0.411, "kimden": "laptop", "kime": "s6", "tur": "tcp-rst", "veri": {"port": 443, "seq": 1001, "boy": 0}, "soz": "Gelecek sensin. Ama bugün değil."}
+    ]
+  },
+  {
+    "id": "dns-kesik-cevap",
+    "baslik": "Bu iş mesajla olmaz, ara beni",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "UDP'ye sığmayan DNS cevabı kesik gelir, soru TCP'den yinelenir.",
+    "ders": "DNS cevabı UDP için fazla büyükse sunucu TC (kesik) bitini işaretler ve istemci aynı soruyu TCP 53 üzerinden tekrarlar. Bu yüzden güvenlik duvarında yalnızca UDP 53'e izin vermek bazı sorguları bozar. DNS'in TCP kullanımı yalnızca bölge aktarımı için değildir.",
+    "kisiler": [
+      {"id": "sunucu", "ad": "Posta sunucusu", "cihaz": "sunucu", "adres": "192.0.2.25", "durum": "Uzun TXT kaydı okuyacak"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Anlatacak çok şeyim var"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "example.org", "kayit": "TXT"}, "soz": "example.org'un TXT kayıtlarını kısaca özetler misin?"},
+      {"t": 0.018, "kimden": "dns", "kime": "sunucu", "tur": "dns-cevap", "veri": {"ad": "example.org", "kayit": "TXT", "cevaplar": [], "kod": "NOERROR", "kesildi": true}, "soz": "Kısaca mı? Ben ezberciyim, özet bilmem. Mesaja sığmadı (TC=1), beni TCP'den ara."},
+      {"t": 0.019, "kimden": "sunucu", "kime": "dns", "tur": "tcp-syn", "veri": {"port": 53, "seq": 300, "pencere": 64240}, "soz": "Arıyorum. İnşallah oturmuşsundur, inşallah ben de otururum."},
+      {"t": 0.020, "kimden": "dns", "kime": "sunucu", "tur": "tcp-synack", "veri": {"port": 53, "seq": 6200, "ack": 301, "pencere": 65160}, "soz": "Açtım. Çayını al."},
+      {"t": 0.021, "kimden": "sunucu", "kime": "dns", "tur": "tcp-ack", "veri": {"port": 53, "seq": 301, "ack": 6201, "pencere": 64240}, "soz": "Aldım, başla."},
+      {"t": 0.022, "kimden": "sunucu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "example.org", "kayit": "TXT", "tcp": true}, "soz": "Aynı soru, bu kez sınırsız tarife: example.org TXT."},
+      {"t": 0.040, "kimden": "dns", "kime": "sunucu", "tur": "dns-cevap", "veri": {"ad": "example.org", "kayit": "TXT", "cevaplar": ["v=spf1 mx -all", "dogrulama=ornek-kayit-1", "dogrulama=ornek-kayit-2"], "kod": "NOERROR", "tcp": true}, "soz": "Birincisi posta kuralı. Gerisi 2014'ten beri kimsenin silmeye cesaret edemediği doğrulama kayıtları."}
+    ]
+  },
+  {
+    "id": "quic-yuruyerek-konusma",
+    "baslik": "Hat değişti, muhabbet aynı",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "Telefon Wi-Fi'dan mobil ağa geçer, QUIC bağlantısı kopmaz.",
+    "ders": "TCP bağlantısı iki ucun IP ve port bilgisine bağlıdır, adres değişince kopar. QUIC ise bağlantı kimliği (connection ID) kullandığı için istemci adresi değişse de sürebilir. Sunucu yeni yolu, rastgele bir değer yollayıp aynısını geri isteyerek doğrular.",
+    "kisiler": [
+      {"id": "wifi", "ad": "Telefon (Wi-Fi)", "cihaz": "telefon", "adres": "198.51.100.34", "durum": "Kapıdan çıkıyor"},
+      {"id": "mobil", "ad": "Telefon (mobil)", "cihaz": "telefon", "adres": "192.0.2.201", "durum": "Aynı telefon, farklı ayakkabı"},
+      {"id": "sunucu", "ad": "Müzik sunucusu", "cihaz": "sunucu", "adres": "203.0.113.33", "durum": "Sesi değil kimliği tanır"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "wifi", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 90}, "soz": "Nakarata geldik, devam et, ben evden çıkıyorum."},
+      {"t": 0.030, "kimden": "sunucu", "kime": "wifi", "tur": "quic", "veri": {"port": 443, "boy": 1250}, "soz": "Nakarat yolda."},
+      {"t": 2.000, "kimden": "mobil", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Merdivendeyim, adresim değişti ama ben aynı benim. Bağlantı kimliğimden bakabilirsin."},
+      {"t": 2.045, "kimden": "sunucu", "kime": "mobil", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Kimlik tutuyor. Yine de şu şifreli sayıyı geri söyle, yolu doğrulayayım."},
+      {"t": 2.046, "kimden": "mobil", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Sayın aynen geri geldi. Tanıdık birinden bu kadar şüphe biraz kırdı."},
+      {"t": 2.090, "kimden": "sunucu", "kime": "mobil", "tur": "quic", "veri": {"port": 443, "boy": 1250}, "soz": "Prosedür. Nakarat kaldığı yerden, komşular da duysun."}
+    ]
+  },
+  {
+    "id": "quic-kapi-kapali",
+    "baslik": "Hızlı şerit kapalı, normalden gidelim",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "Güvenlik duvarı UDP 443'ü atar, tarayıcı TCP'ye döner.",
+    "ders": "Bazı kurum ağları UDP 443'ü engeller ve QUIC paketleri cevapsız kalır. Tarayıcılar bu durumda TCP üzerinden HTTP/2 ya da HTTP/1.1'e döner; site çalışır, ilk açılış biraz gecikebilir. Kayıtta cevapsız QUIC paketlerini TCP 443 izliyorsa olası neden budur.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Ofis bilgisayarı", "cihaz": "masaustu", "adres": "192.0.2.30", "durum": "Kestirme biliyor"},
+      {"id": "sunucu", "ad": "Web sunucusu", "cihaz": "sunucu", "adres": "203.0.113.33", "durum": "İki kapıda da varım"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "QUIC ile geliyorum, bir solukta oradayım."},
+      {"t": 0.300, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 4000, "pencere": 64240}, "soz": "Ses yok. Yan şeritten TCP'yi de yola çıkardım, belli olmaz."},
+      {"t": 0.301, "kimden": "masaustu", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Hızlı şeritte son bir selektör."},
+      {"t": 0.326, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-synack", "veri": {"port": 443, "seq": 11000, "ack": 4001, "pencere": 65160}, "soz": "TCP geldi, hoş geldi. QUIC mi? Bana hiç uğramadı, sizin nizamiyeye sorun."},
+      {"t": 0.327, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 4001, "ack": 11001, "pencere": 64240}, "soz": "Bizim güvenlik duvarı yeni icatlara önce hayır der, sonra da hayır der."},
+      {"t": 0.328, "kimden": "masaustu", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "www.example.com", "surum": "TLS 1.3", "boy": 517}, "soz": "Klasik usul devam edelim. Merhaba, ben geldim, bu da şifrem."}
+    ]
+  },
+  {
+    "id": "tcp-ayni-anda-selam",
+    "baslik": "Ben de tam seni arıyordum",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "İki taraf aynı anda SYN gönderir ve yine tek bağlantı oluşur.",
+    "ders": "TCP'de iki uç birbirine aynı anda SYN gönderebilir; buna eşzamanlı açılış denir. SYN'ler yolda çaprazlaşır, iki taraf da SYN-ACK ile cevap verir ve sonuçta tek bir bağlantı kurulur. Günlük kullanımda nadirdir, bazı NAT delme yöntemlerinde görülebilir.",
+    "kisiler": [
+      {"id": "a", "ad": "Laptop A", "cihaz": "laptop", "adres": "192.0.2.41", "durum": "Tam arayacaktım"},
+      {"id": "b", "ad": "Laptop B", "cihaz": "laptop", "adres": "198.51.100.41", "durum": "Tam arayacaktım"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "a", "kime": "b", "tur": "tcp-syn", "veri": {"port": 6000, "seq": 100, "pencere": 64240}, "soz": "Orada mısın?"},
+      {"t": 0.001, "kimden": "b", "kime": "a", "tur": "tcp-syn", "veri": {"port": 6000, "seq": 300, "pencere": 64240}, "soz": "Orada mısın?"},
+      {"t": 0.020, "kimden": "b", "kime": "a", "tur": "tcp-synack", "veri": {"port": 6000, "seq": 300, "ack": 101, "pencere": 64240}, "soz": "Aa, ben de tam sana yazıyordum!"},
+      {"t": 0.021, "kimden": "a", "kime": "b", "tur": "tcp-synack", "veri": {"port": 6000, "seq": 100, "ack": 301, "pencere": 64240}, "soz": "Aa, ben de tam sana yazıyordum!"},
+      {"t": 0.045, "kimden": "a", "kime": "b", "tur": "tcp-veri", "veri": {"port": 6000, "seq": 101, "ack": 301, "boy": 22, "pencere": 64240}, "soz": "Önce sen söyle."},
+      {"t": 0.065, "kimden": "b", "kime": "a", "tur": "tcp-ack", "veri": {"port": 6000, "seq": 301, "ack": 123, "pencere": 64240}, "soz": "Dinliyorum. Bir dahakine sırayla arayalım, RFC bile şaşırmasın."}
+    ]
+  },
+  {
+    "id": "port-tarama-izinli",
+    "baslik": "İzinli kapı yoklama",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "Yönetici kendi sunucusunun açık, kapalı ve filtreli portlarına bakar.",
+    "ders": "SYN taramasında SYN-ACK açık portu, RST kapalı portu, sessizlik ise genellikle filtrelenen portu gösterir. Tarayan taraf açık portta el sıkışmayı tamamlamadan RST gönderir. Tarama yalnızca kendi sistemlerinde ya da yazılı izin aldığın sistemlerde yapılmalıdır.",
+    "kisiler": [
+      {"id": "yonetici", "ad": "Yönetici laptopu", "cihaz": "laptop", "adres": "192.0.2.20", "durum": "İzin kâğıdı cebinde"},
+      {"id": "sunucu", "ad": "Test sunucusu", "cihaz": "sunucu", "adres": "192.0.2.100", "durum": "Yıllık muayenede"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 22, "seq": 5000, "pencere": 1024}, "soz": "Muayeneye geldim. 22, aaa deyin."},
+      {"t": 0.001, "kimden": "sunucu", "kime": "yonetici", "tur": "tcp-synack", "veri": {"port": 22, "seq": 9000, "ack": 5001, "pencere": 64240}, "soz": "Aaa. Açık, buyurun girin."},
+      {"t": 0.002, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-rst", "veri": {"port": 22, "seq": 5001, "boy": 0}, "soz": "Girmeyeceğim, sadece baktım. Açık yazdım."},
+      {"t": 0.010, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 23, "seq": 5000, "pencere": 1024}, "soz": "23, Telnet. Lütfen kapalı olsun."},
+      {"t": 0.011, "kimden": "sunucu", "kime": "yonetici", "tur": "tcp-rst", "veri": {"port": 23, "seq": 0, "ack": 5001, "boy": 0}, "soz": "Kapalı. Yıllar önce bıraktım, tertemizim."},
+      {"t": 0.020, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 3306, "seq": 5000, "pencere": 1024}, "soz": "3306, veritabanı. Orada mısınız?"},
+      {"t": 1.020, "kimden": "yonetici", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 3306, "seq": 5001, "pencere": 1024}, "soz": "3306 susma hakkını kullandı. Filtreli yazıyorum, geçmiş olsun."}
+    ]
+  },
+  {
+    "id": "ipv6-paket-cok-buyuk",
+    "baslik": "IPv6 yolda bavul açmaz",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "Tünele sığmayan IPv6 paketi atılır, küçültmek gönderene düşer.",
+    "ders": "IPv6'da yönlendiriciler paketi parçalamaz; sığmayan paketi atıp ICMPv6 'Paket Çok Büyük' mesajıyla MTU'yu bildirir. IPv6 hatlarının en az 1280 baytlık MTU sağlaması gerekir. Bu nedenle ICMPv6'yı topluca engellemek bağlantıları bozar.",
+    "kisiler": [
+      {"id": "sunucu", "ad": "Dosya sunucusu", "cihaz": "sunucu", "adres": "2001:db8:2::50", "durum": "Bavulu tıka basa"},
+      {"id": "tunel", "ad": "Tünel yönlendiricisi", "cihaz": "yonlendirici", "adres": "2001:db8:ff::1", "durum": "Kabin boyu ölçüyor"},
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "2001:db8:1::20", "durum": "Bagaj bandında"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 8001, "ack": 601, "boy": 1440}, "soz": "Bavul yola çıktı. Başlıklarla tam 1500."},
+      {"t": 0.012, "kimden": "tunel", "kime": "sunucu", "tur": "icmp-buyuk", "veri": {"mtu": 1480, "neden": "Paket çok büyük"}, "soz": "Kabin sınırı 1480. IPv4 olsa belki açar bölerdim, IPv6'da yolcunun eşyasına dokunmuyoruz."},
+      {"t": 0.013, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 8001, "ack": 601, "boy": 1420}, "soz": "Kazağı çıkardım, 1480 oldu."},
+      {"t": 0.014, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 9421, "ack": 601, "boy": 20}, "soz": "Kazak ayrıca geliyor. 20 bayt, yün."},
+      {"t": 0.040, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 601, "ack": 9441}, "soz": "Bavul da kazak da bende, 9441'e kadar tamam. Üstünde 'kırılacak eşya' yazan neydi?"}
+    ]
+  },
+  {
+    "id": "nat-unutkan-kapici",
+    "baslik": "Kapıcı seni unutmuş",
+    "kategori": "ileri",
+    "seviye": 3,
+    "ozet": "Uzun sessizlikte NAT kaydı silinir, açık sanılan bağlantı kopar.",
+    "ders": "NAT yapan yönlendirici her bağlantı için bir kayıt tutar ve uzun süre trafik görmezse kaydı siler. İki uç bağlantıyı açık sanırken paketler artık yerine ulaşmaz. Uygulamada ya da SSH'te kısa aralıklı canlı tutma mesajları kaydın silinmesini önler.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Öğle yemeğinden döndü"},
+      {"id": "sunucu", "ad": "Uzak sunucu", "cihaz": "sunucu", "adres": "203.0.113.22", "durum": "Sessizliğe saygılı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 22, "seq": 3001, "ack": 9001, "boy": 36}, "soz": "Şu komut dursun, yemeğe çıkıyorum."},
+      {"t": 0.025, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 22, "seq": 9001, "ack": 3037}, "soz": "Afiyet olsun. Kapıcıya haber ver, seni tanısın."},
+      {"t": 5400.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 22, "seq": 3037, "ack": 9001, "boy": 36}, "soz": "Döndüm! Mercimek vardı. Nerede kalmıştık?"},
+      {"t": 5400.250, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 22, "seq": 3037, "ack": 9001, "boy": 36}, "soz": "Mercimek vardı, diyorum."},
+      {"t": 5400.750, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 22, "seq": 3037, "ack": 9001, "boy": 36}, "soz": "Kapıcı bana boş boş bakıyor. Bir buçuk saatte defterinden silmiş beni."},
+      {"t": 5410.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 22, "seq": 62000, "pencere": 64240}, "soz": "Yeni ziyaretçi gibi baştan giriyorum. Kaydımı yapın lütfen."},
+      {"t": 5410.026, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 22, "seq": 34000, "ack": 62001, "pencere": 65160}, "soz": "Hoş geldin. Diğer sen hâlâ yemekte, onu da bekliyorum."},
+      {"t": 5410.027, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 22, "seq": 62001, "ack": 34001, "pencere": 64240}, "soz": "O gelmeyecek. Bu sefer arada bir öksüreceğim ki kapıcı unutmasın."}
+    ]
+  }
+]

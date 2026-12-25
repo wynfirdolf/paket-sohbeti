@@ -1,0 +1,159 @@
+[
+  {
+    "id": "tls13-kapali-zarf",
+    "baslik": "Bundan sonrası aramızda",
+    "kategori": "guvenlik",
+    "seviye": 1,
+    "ozet": "TLS 1.3 ile iki selamdan sonra konuşma şifrelenir.",
+    "ders": "TLS 1.3'te istemci ve sunucu selamlarından sonra el sıkışmanın kalanı da şifrelenir. Bu yüzden sunucunun sertifikası kayıtta açık görünmez. Dışarıdan bakan yine de IP adreslerini, zamanlamayı ve boyutları görür.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Fısıldayarak yazıyor"},
+      {"id": "sunucu", "ad": "Banka sunucusu", "cihaz": "sunucu", "adres": "203.0.113.90", "durum": "Perdeleri çekti"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "banka.example.com", "surum": "TLS 1.3", "boy": 517}, "soz": "banka.example.com, ben geldim. Bildiğim şifreler ve anahtar payım ekte."},
+      {"t": 0.028, "kimden": "sunucu", "kime": "laptop", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.3", "boy": 127}, "soz": "Anahtar payımı gönderdim. Şu andan itibaren kimse bizi anlamıyor."},
+      {"t": 0.029, "kimden": "sunucu", "kime": "laptop", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 2800}, "soz": "(Kapalı zarf. İçinde kimliğim var ama bunu yalnızca sen okuyabiliyorsun.)"},
+      {"t": 0.031, "kimden": "laptop", "kime": "sunucu", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 74}, "soz": "(Kapalı zarf. Kimliğine baktım, fotoğraf eski ama sensin.)"},
+      {"t": 0.032, "kimden": "laptop", "kime": "sunucu", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 420}, "soz": "(Kapalı zarf. Meraklısına: 420 bayt. Fazlasını söyleyemem.)"},
+      {"t": 0.065, "kimden": "sunucu", "kime": "laptop", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 1380}, "soz": "(Kapalı zarf. Bakiyeni ben de gördüm, geçecek bunlar.)"}
+    ]
+  },
+  {
+    "id": "tls-suresi-dolmus-kimlik",
+    "baslik": "Kimliğinizin süresi geçmiş",
+    "kategori": "guvenlik",
+    "seviye": 1,
+    "ozet": "Tarayıcı, sertifikasının tarihi geçmiş sunucuyla konuşmayı keser.",
+    "ders": "Sertifikaların bir geçerlilik aralığı vardır; tarih geçmişse istemci bağlantıyı reddeder. Bu örnek TLS 1.2'dir, sertifika ve uyarı bu aşamada açık görünür. İstemcinin kendi saati yanlışsa sağlam sertifika da süresi dolmuş sanılabilir.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Tarihe bakmadan süt almaz"},
+      {"id": "sunucu", "ad": "Dükkân sunucusu", "cihaz": "sunucu", "adres": "198.51.100.40", "durum": "Yenilemeyi pazartesiye bıraktı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "dukkan.example.org", "surum": "TLS 1.2", "boy": 240}, "soz": "Merhaba, dukkan.example.org ile görüşecektim. Kimlik lütfen."},
+      {"t": 0.035, "kimden": "sunucu", "kime": "telefon", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.2", "boy": 3100}, "soz": "Buyurun sertifikam. Arka yüzüne bakmanıza gerek yok."},
+      {"t": 0.041, "kimden": "telefon", "kime": "sunucu", "tur": "tls-uyari", "veri": {"surum": "TLS 1.2", "uyari": "certificate_expired", "boy": 7}, "soz": "Dün bitmiş bu. Yoğurt olsa yerdim, sertifikada olmuyor."},
+      {"t": 0.042, "kimden": "telefon", "kime": "sunucu", "tur": "tcp-fin", "veri": {"port": 443, "boy": 0}, "soz": "Yenileyince konuşuruz. Sahibime kocaman kırmızı bir sayfa göstereceğim."}
+    ]
+  },
+  {
+    "id": "tls-sni-zarfin-ustu",
+    "baslik": "Zarfın üstünde ad yazıyor",
+    "kategori": "guvenlik",
+    "seviye": 2,
+    "ozet": "Aynı adresteki iki site, SNI sayesinde birbirine karışmaz.",
+    "ders": "SNI, istemcinin hangi site adına geldiğini ilk TLS mesajında söylemesidir. Böylece tek IP adresinde birçok site barınabilir ve sunucu doğru sertifikayı seçer. Şifreli İstemci Selamı (ECH) kullanılmıyorsa bu ad, bağlantı şifreli olsa da ağda okunabilir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Gizli gezinti sanıyor"},
+      {"id": "sunucu", "ad": "Ortak sunucu", "cihaz": "sunucu", "adres": "203.0.113.60", "durum": "Tek adres, 200 zil"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "yemek.example.com", "surum": "TLS 1.3", "boy": 517}, "soz": "yemek.example.com'a geldim. Zile adını yazdım, merdivendekiler de okudu."},
+      {"t": 0.025, "kimden": "sunucu", "kime": "laptop", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.3", "boy": 127}, "soz": "Yemek, ikinci kapı. Buradan sonrası kapalı devre."},
+      {"t": 0.026, "kimden": "sunucu", "kime": "laptop", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 2650}, "soz": "(Kapalı zarf. Yemek sitesinin kimliği.)"},
+      {"t": 3.000, "kimden": "laptop", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "diyet.example.com", "surum": "TLS 1.3", "boy": 517}, "soz": "Bir de diyet.example.com vardı. Aynı apartmanmış, ne tesadüf."},
+      {"t": 3.025, "kimden": "sunucu", "kime": "laptop", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.3", "boy": 127}, "soz": "Diyet, üçüncü kapı. Yemekten çıkanlar genelde oraya uğrar."},
+      {"t": 3.026, "kimden": "sunucu", "kime": "laptop", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 2710}, "soz": "(Kapalı zarf. İçeriği gizli, nereye gittiğin pek değil.)"}
+    ]
+  },
+  {
+    "id": "tls-yanlis-zil",
+    "baslik": "Öyle biri oturmuyor burada",
+    "kategori": "guvenlik",
+    "seviye": 3,
+    "ozet": "Sunucu, tanımadığı site adıyla gelen bağlantıyı uyarıyla kapatır.",
+    "ders": "Sunucu SNI ile gelen adı tanımıyorsa unrecognized_name uyarısı gönderebilir. Birçok sunucu bunun yerine varsayılan sertifikasını sunar ve hatayı istemci ad uyuşmazlığı olarak görür. DNS doğru adresi verse bile sunucu ayarı eksikse bu durum yaşanır.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Yeni siteyi deniyor"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.0.2.53", "durum": "Adresi verdim, gerisi beni bağlamaz"},
+      {"id": "sunucu", "ad": "Ortak sunucu", "cihaz": "sunucu", "adres": "203.0.113.60", "durum": "Liste dışı kimseyi almaz"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "yeni.example.com", "kayit": "A"}, "soz": "yeni.example.com taşınmış mı?"},
+      {"t": 0.021, "kimden": "dns", "kime": "masaustu", "tur": "dns-cevap", "veri": {"ad": "yeni.example.com", "kayit": "A", "cevaplar": ["203.0.113.60"], "kod": "NOERROR"}, "soz": "203.0.113.60'a taşınmış. En azından kâğıt üstünde."},
+      {"t": 0.070, "kimden": "masaustu", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "yeni.example.com", "surum": "TLS 1.3", "boy": 517}, "soz": "yeni.example.com'a hayırlı olsuna geldim. Elimde borcam var."},
+      {"t": 0.095, "kimden": "sunucu", "kime": "masaustu", "tur": "tls-uyari", "veri": {"uyari": "unrecognized_name", "boy": 7}, "soz": "Bu isim bende kayıtlı değil. Borcamı bırakabilirsin."},
+      {"t": 0.096, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-fin", "veri": {"port": 443, "boy": 0}, "soz": "Yöneticiye söyleyin, siteyi bana da tanıtsın."}
+    ]
+  },
+  {
+    "id": "tls-eski-televizyon",
+    "baslik": "Biz bu dili bıraktık",
+    "kategori": "guvenlik",
+    "seviye": 2,
+    "ozet": "Eski televizyon yalnızca TLS 1.0 bilir, sunucu kabul etmez.",
+    "ders": "TLS 1.0 ve 1.1 resmen kullanımdan kaldırıldı ve güncel sunucuların çoğu bunları reddeder. Ortak sürüm bulunamazsa protocol_version uyarısı gelir. Eski cihazlarda çözüm genellikle yazılım güncellemesidir, sunucuda eski sürümü açmak güvenliği düşürür.",
+    "kisiler": [
+      {"id": "tv", "ad": "Eski televizyon", "cihaz": "tv", "adres": "192.168.1.71", "durum": "Son güncelleme: 2013, gururlu"},
+      {"id": "sunucu", "ad": "Uygulama sunucusu", "cihaz": "sunucu", "adres": "198.51.100.61", "durum": "En az 1.2, tercihen 1.3"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "tv", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 100, "pencere": 14600}, "soz": "Alo? Orası internet mi?"},
+      {"t": 0.030, "kimden": "sunucu", "kime": "tv", "tur": "tcp-synack", "veri": {"port": 443, "seq": 60000, "ack": 101, "pencere": 65160}, "soz": "Evet amca, buyur."},
+      {"t": 0.032, "kimden": "tv", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 101, "ack": 60001, "pencere": 14600}, "soz": "Güzel, telefon hâlâ aynı çalışıyor."},
+      {"t": 0.040, "kimden": "tv", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "film.example.net", "surum": "TLS 1.0", "boy": 180}, "soz": "En iyi şifremi konuşuyorum: TLS 1.0. Zamanında çok modaydı."},
+      {"t": 0.070, "kimden": "sunucu", "kime": "tv", "tur": "tls-uyari", "veri": {"uyari": "protocol_version", "boy": 7}, "soz": "O dili artık yalnızca saldırganlar akıcı konuşuyor. Kusura bakma."},
+      {"t": 0.071, "kimden": "sunucu", "kime": "tv", "tur": "tcp-fin", "veri": {"port": 443, "seq": 60008, "ack": 281, "boy": 0}, "soz": "Güncelleme varsa al, yoksa HDMI'dan devam et. Orada mutlusun."}
+    ]
+  },
+  {
+    "id": "tls-kendi-imzasi",
+    "baslik": "Referansım yine benim",
+    "kategori": "guvenlik",
+    "seviye": 2,
+    "ozet": "Kendi imzaladığı sertifikayı sunan cihaza istemci güvenmez.",
+    "ders": "İstemci, sertifikanın güvendiği bir kök kuruma (CA) bağlanmasını ister. Kendinden imzalı sertifika şifreleme sağlar ama karşıdakinin kim olduğunu kanıtlamaz. Kurum içi kullanımda doğru yol, kendi CA sertifikanı istemcilere güvenli biçimde dağıtmaktır.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Referans arıyor"},
+      {"id": "kamera", "ad": "Güvenlik kamerası", "cihaz": "kamera", "adres": "192.168.1.80", "durum": "Kendine güveni tam"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "kamera", "tur": "tls-istemci", "veri": {"surum": "TLS 1.2", "boy": 210}, "soz": "Yönetim sayfana gireceğim. Sana kim kefil?"},
+      {"t": 0.045, "kimden": "kamera", "kime": "laptop", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.2", "boy": 1150}, "soz": "Ben kefilim. İmza: ben. Şahit: ben. Noter: yine ben."},
+      {"t": 0.049, "kimden": "laptop", "kime": "kamera", "tur": "tls-uyari", "veri": {"surum": "TLS 1.2", "uyari": "unknown_ca", "boy": 7}, "soz": "Bu kurumu tanımıyorum. Özgüvenini takdir ettim ama belge saymıyorum."},
+      {"t": 0.050, "kimden": "laptop", "kime": "kamera", "tur": "tcp-fin", "veri": {"port": 443, "boy": 0}, "soz": "Güvenlik kamerası olup güven verememek de ayrı bir başarı."}
+    ]
+  },
+  {
+    "id": "tls-eski-dost",
+    "baslik": "Kimliğe gerek yok, tanıyorum",
+    "kategori": "guvenlik",
+    "seviye": 3,
+    "ozet": "İkinci ziyarette önceki oturumun biletiyle el sıkışma kısalır.",
+    "ders": "TLS 1.3'te sunucu, el sıkışmadan sonra oturum bileti verebilir. İstemci sonraki bağlantıda bu bileti (PSK) sunar ve sertifika adımı atlanır. Bilet kabul edilse de her bağlantı kendi yeni anahtarlarıyla şifrelenir.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Müdavim"},
+      {"id": "sunucu", "ad": "Kafe sitesi", "cihaz": "sunucu", "adres": "203.0.113.70", "durum": "Yüz unutmaz"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "kafe.example.net", "surum": "TLS 1.3", "boy": 517}, "soz": "Merhaba, ilk gelişim."},
+      {"t": 0.030, "kimden": "sunucu", "kime": "telefon", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.3", "boy": 127}, "soz": "Hoş geldiniz. İlk seferde biraz evrak var."},
+      {"t": 0.031, "kimden": "sunucu", "kime": "telefon", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 2900}, "soz": "(Kapalı zarf, kalın. Kimlik ve ekleri.)"},
+      {"t": 0.034, "kimden": "telefon", "kime": "sunucu", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 74}, "soz": "(Kapalı zarf. Evrak tamam.)"},
+      {"t": 0.064, "kimden": "sunucu", "kime": "telefon", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 280}, "soz": "(Kapalı zarf. Bir dahaki gelişin için sadakat kartı.)"},
+      {"t": 3600.000, "kimden": "telefon", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "kafe.example.net", "surum": "TLS 1.3", "boy": 620}, "soz": "Yine ben. Kartım yanımda."},
+      {"t": 3600.030, "kimden": "sunucu", "kime": "telefon", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.3", "boy": 133}, "soz": "Kart geçerli. Her zamankinden mi?"},
+      {"t": 3600.031, "kimden": "sunucu", "kime": "telefon", "tur": "tls-veri", "veri": {"surum": "TLS 1.3", "boy": 95}, "soz": "(Kapalı zarf, bu kez incecik. Dost arasında evrak olmaz.)"}
+    ]
+  },
+  {
+    "id": "tls-karsilikli-kimlik",
+    "baslik": "Önce siz, sonra ben",
+    "kategori": "guvenlik",
+    "seviye": 3,
+    "ozet": "Sunucu istemciden de sertifika ister, istemcinin cebi boştur.",
+    "ders": "Karşılıklı TLS'te (mTLS) sunucu da istemciden sertifika ister. TLS 1.2'de istemci boş sertifika listesi gönderirse sunucu isterse handshake_failure ile bağlantıyı kapatabilir. Şirket içi servislerde ve cihaz kimliği doğrulamada kullanılır.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.0.2.20", "durum": "Kartını evde unuttu"},
+      {"id": "sunucu", "ad": "Şirket içi servis", "cihaz": "sunucu", "adres": "192.0.2.100", "durum": "Turnike gibi, duygusuz"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "ic.example.org", "surum": "TLS 1.2", "boy": 230}, "soz": "İyi günler, kimliğinizi görebilir miyim?"},
+      {"t": 0.004, "kimden": "sunucu", "kime": "laptop", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.2", "boy": 3400}, "soz": "Buyurun benimki. Şimdi sizinkini alayım."},
+      {"t": 0.009, "kimden": "laptop", "kime": "sunucu", "tur": "diger", "veri": {"aciklama": "TLS 1.2 Certificate (boş liste), ClientKeyExchange, ChangeCipherSpec, Finished", "boy": 140}, "soz": "Benimki... şey. Boş bir cüzdan uzatıyorum, niyetim iyi."},
+      {"t": 0.011, "kimden": "sunucu", "kime": "laptop", "tur": "tls-uyari", "veri": {"surum": "TLS 1.2", "uyari": "handshake_failure", "boy": 7}, "soz": "Niyet, desteklenen bir sertifika türü değil."},
+      {"t": 0.012, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-fin", "veri": {"port": 443, "boy": 0}, "soz": "Güvenlik masası giriş katında. İyi çalışmalar."}
+    ]
+  }
+]

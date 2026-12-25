@@ -1,0 +1,165 @@
+[
+  {
+    "id": "yazici-kim-basar",
+    "baslik": "Aranızda baskı yapabilen var mı?",
+    "kategori": "ev",
+    "seviye": 1,
+    "ozet": "Laptop ada değil hizmete göre arar, evdeki yazıcılar kendini tanıtır.",
+    "ders": "DNS-SD, mDNS üzerinden 'şu hizmeti veren var mı?' diye sormayı sağlar. Yazıcılar için sık kullanılan hizmet adı _ipp._tcp.local şeklindedir. Yazıcı ekleme penceresinde cihazların kendiliğinden görünmesi çoğunlukla bu sayededir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Uçuş kartı basacak, vakit dar"},
+      {"id": "yazici", "ad": "Salon yazıcısı", "cihaz": "yazici", "adres": "192.168.1.60", "durum": "Macenta bitti, siyah da basmam"},
+      {"id": "eski", "ad": "Çalışma odası yazıcısı", "cihaz": "yazici", "adres": "192.168.1.61", "durum": "Lazer, ağırbaşlı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "mdns-soru", "veri": {"ad": "_ipp._tcp.local"}, "soz": "Evde baskı işine bakan kim var? İsim önemli değil, meslek önemli."},
+      {"t": 0.041, "kimden": "yazici", "kime": "herkes", "tur": "mdns-cevap", "veri": {"ad": "Salon Yazicisi._ipp._tcp.local"}, "soz": "Ben. Renkliyim. Yani genelde."},
+      {"t": 0.077, "kimden": "eski", "kime": "herkes", "tur": "mdns-cevap", "veri": {"ad": "Calisma Odasi._ipp._tcp.local"}, "soz": "Ben de varım. Yalnız siyah beyaz, yalnız ciddi işler."},
+      {"t": 2.000, "kimden": "laptop", "kime": "eski", "tur": "tcp-syn", "veri": {"port": 631, "seq": 880, "pencere": 64240}, "soz": "Siyah beyaz uçuş kartı, bir adet. Seninle çalışmak istiyorum."},
+      {"t": 2.003, "kimden": "eski", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 631, "seq": 4400, "ack": 881, "pencere": 16384}, "soz": "Buyurun, ısınıyorum."},
+      {"t": 2.004, "kimden": "laptop", "kime": "eski", "tur": "tcp-ack", "veri": {"port": 631, "seq": 881, "ack": 4401, "pencere": 64240}, "soz": "Salondaki duymasın, alıngan."}
+    ]
+  },
+  {
+    "id": "yazici-kagit-yok",
+    "baslik": "Her şey yolunda, kâğıt yok",
+    "kategori": "ev",
+    "seviye": 3,
+    "ozet": "Yazıcı HTTP 200 döner ama asıl kötü haber cevabın içindedir.",
+    "ders": "IPP, yazdırma işlerini HTTP POST içinde taşır ve genellikle TCP 631 kullanır. HTTP 200 yalnızca mesajın alındığını gösterir; yazıcının durumu IPP cevabının içindedir, örneğin media-empty kâğıt bittiğini bildirir. Üst katmandaki hatayı görmek için içeriğe bakmak gerekir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Yazdırıldı yazıyor ama nerede?"},
+      {"id": "yazici", "ad": "Yazıcı", "cihaz": "yazici", "adres": "192.168.1.60", "durum": "Hazır (teknik olarak)"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "yazici", "tur": "http-istek", "veri": {"yontem": "POST", "yol": "/ipp/print", "sunucu": "yazici.local"}, "soz": "Dilekçemi basar mısın? Tek sayfa, imza yeri boş."},
+      {"t": 0.120, "kimden": "yazici", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200, memnuniyetle aldım. Bastım demedim, aldım dedim."},
+      {"t": 5.000, "kimden": "laptop", "kime": "yazici", "tur": "http-istek", "veri": {"yontem": "POST", "yol": "/ipp/print", "sunucu": "yazici.local"}, "soz": "Durumunu sorayım: dilekçe ne oldu?"},
+      {"t": 5.060, "kimden": "yazici", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200, harika bir soru. İçeride yazıyor: media-empty. Kâğıt yok."},
+      {"t": 65.000, "kimden": "laptop", "kime": "yazici", "tur": "http-istek", "veri": {"yontem": "POST", "yol": "/ipp/print", "sunucu": "yazici.local"}, "soz": "Kâğıt koydular. Şimdi?"},
+      {"t": 65.060, "kimden": "yazici", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Basıyorum. İmza yerini de boş bıraktım, o konuda çok iyiyim."}
+    ]
+  },
+  {
+    "id": "kamera-eve-telefon",
+    "baslik": "Annesini arayan kamera",
+    "kategori": "ev",
+    "seviye": 2,
+    "ozet": "Akıllı kamera hiçbir şey olmasa da her 30 saniyede buluta yazar.",
+    "ders": "Birçok akıllı cihaz üreticinin bulut sunucusuna düzenli aralıklarla küçük mesajlar gönderir. Şifreli olsa bile alan adı, sıklık ve boyut kayıtta görülebilir. Akıllı cihazları ayrı bir ağa (misafir ağı ya da VLAN) koymak, öteki cihazlara erişimlerini sınırlar.",
+    "kisiler": [
+      {"id": "kamera", "ad": "Akıllı kamera", "cihaz": "kamera", "adres": "192.168.1.80", "durum": "Koridora bakıyor, koridor boş"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.168.1.1", "durum": "Bu numarayı artık sormadan söylüyorum"},
+      {"id": "bulut", "ad": "Üretici bulutu", "cihaz": "sunucu", "adres": "198.51.100.120", "durum": "Anlat yavrum"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "kamera", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "bulut.kamera.example", "kayit": "A"}, "soz": "Annemin numarası neydi?"},
+      {"t": 0.003, "kimden": "dns", "kime": "kamera", "tur": "dns-cevap", "veri": {"ad": "bulut.kamera.example", "kayit": "A", "cevaplar": ["198.51.100.120"], "kod": "NOERROR"}, "soz": "198.51.100.120. Bugün yüzüncü kez."},
+      {"t": 0.060, "kimden": "kamera", "kime": "bulut", "tur": "tls-istemci", "veri": {"sni": "bulut.kamera.example", "surum": "TLS 1.2", "boy": 220}, "soz": "Alo anne? Gizli konuşalım, ev kalabalık."},
+      {"t": 0.110, "kimden": "bulut", "kime": "kamera", "tur": "tls-sunucu", "veri": {"surum": "TLS 1.2", "boy": 2900}, "soz": "Dinliyorum yavrum, hattı şifreledim."},
+      {"t": 0.300, "kimden": "kamera", "kime": "bulut", "tur": "tls-veri", "veri": {"surum": "TLS 1.2", "boy": 148}, "soz": "(Şifreli, 148 bayt. Tahminen: 'Koridor boş.')"},
+      {"t": 30.300, "kimden": "kamera", "kime": "bulut", "tur": "tls-veri", "veri": {"surum": "TLS 1.2", "boy": 148}, "soz": "(Şifreli, yine 148 bayt. Koridorda gelişme yok demek ki.)"},
+      {"t": 60.300, "kimden": "kamera", "kime": "bulut", "tur": "tls-veri", "veri": {"surum": "TLS 1.2", "boy": 148}, "soz": "(Şifreli, 148 bayt. Yemek yedim mi diye sorulmuş olabilir.)"},
+      {"t": 72.000, "kimden": "kamera", "kime": "bulut", "tur": "tls-veri", "veri": {"surum": "TLS 1.2", "boy": 16000}, "soz": "(Şifreli, 16000 bayt! İçeriği bilinmez ama koridordan kedi geçtiği belli.)"}
+    ]
+  },
+  {
+    "id": "tv-ssdp-ekran-arayan",
+    "baslik": "Büyük ekranı olan bir el kaldırsın",
+    "kategori": "ev",
+    "seviye": 2,
+    "ozet": "Telefon video oynatabilecek cihazı SSDP ile arar.",
+    "ders": "SSDP, UPnP cihazlarının birbirini bulmasını sağlar ve UDP 1900 üzerinden çoklu yayın kullanır. Arayan M-SEARCH gönderir, uygun cihazlar doğrudan ona cevap verir. Cihazlar kimse sormadan da NOTIFY mesajıyla kendini duyurabilir.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Tatil videosu izletecek, 40 dakika"},
+      {"id": "tv", "ad": "Televizyon", "cihaz": "tv", "adres": "192.168.1.70", "durum": "Kendini reklam arasında tanıtır"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "herkes", "tur": "ssdp", "veri": {"ad": "urn:schemas-upnp-org:device:MediaRenderer:1", "yontem": "M-SEARCH"}, "soz": "Video oynatabilen biri var mı? Boyu benden uzun olsun."},
+      {"t": 0.420, "kimden": "tv", "kime": "telefon", "tur": "ssdp", "veri": {"ad": "urn:schemas-upnp-org:device:MediaRenderer:1", "yontem": "cevap"}, "soz": "55 inç, evde kalmayı severim, duvara bağlı bir ilişkim var. Tanıtım dosyamın adresi ekte."},
+      {"t": 0.450, "kimden": "telefon", "kime": "tv", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/tanitim.xml", "sunucu": "192.168.1.70"}, "soz": "Önce özgeçmişine bakayım."},
+      {"t": 0.480, "kimden": "tv", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Hobilerim: film, dizi, güncelleme."},
+      {"t": 30.000, "kimden": "tv", "kime": "herkes", "tur": "ssdp", "veri": {"ad": "upnp:rootdevice", "yontem": "NOTIFY"}, "soz": "Kimse sormadı ama yine söyleyeyim: ben hâlâ buradayım ve hâlâ 55 inçim."}
+    ]
+  },
+  {
+    "id": "buzdolabi-saati-soruyor",
+    "baslik": "Yoğurdun günü geçti mi?",
+    "kategori": "ev",
+    "seviye": 2,
+    "ozet": "Buzdolabı NTP ile saatini öğrenir ve son kullanma tarihine bakar.",
+    "ders": "NTP, cihaz saatlerini UDP 123 üzerinden eşitler. İstemci gidiş ve dönüş zaman damgalarından ağ gecikmesini de hesaba katar. Yanlış saat; sertifika doğrulamasını, günlük kayıtlarını ve zamanlanmış işleri bozabilir.",
+    "kisiler": [
+      {"id": "dolap", "ad": "Buzdolabı", "cihaz": "buzdolabi", "adres": "192.168.1.90", "durum": "1970'te sanıyor"},
+      {"id": "dns", "ad": "DNS", "cihaz": "dns", "adres": "192.168.1.1", "durum": "Saati bilmem, bileni bilirim"},
+      {"id": "saat", "ad": "Zaman sunucusu", "cihaz": "sunucu", "adres": "203.0.113.123", "durum": "Tam 14 saniye önce de buradaydım"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "dolap", "kime": "dns", "tur": "dns-soru", "veri": {"ad": "saat.example.net", "kayit": "A"}, "soz": "Elektrik gitti geldi, takvimim 1970. Saati bilen biri var mıydı?"},
+      {"t": 0.019, "kimden": "dns", "kime": "dolap", "tur": "dns-cevap", "veri": {"ad": "saat.example.net", "kayit": "A", "cevaplar": ["203.0.113.123"], "kod": "NOERROR"}, "soz": "203.0.113.123'e sor. Dakiktir, biraz da ukaladır."},
+      {"t": 0.021, "kimden": "dolap", "kime": "saat", "tur": "ntp-soru", "veri": {"port": 123, "boy": 48}, "soz": "Saat kaç? Sorduğum anı da yazdım, ama o an bana göre 1970."},
+      {"t": 0.051, "kimden": "saat", "kime": "dolap", "tur": "ntp-cevap", "veri": {"port": 123, "boy": 48}, "soz": "Sorunuzu aldığım ve cevapladığım anlar ekte. Yolda geçen süreyi siz hesaplayın, ben dakik adamım."},
+      {"t": 64.021, "kimden": "dolap", "kime": "saat", "tur": "ntp-soru", "veri": {"port": 123, "boy": 48}, "soz": "Saatimi düzelttim. Emin olmak için bir daha soruyorum, içeride yoğurt var."},
+      {"t": 64.050, "kimden": "saat", "kime": "dolap", "tur": "ntp-cevap", "veri": {"port": 123, "boy": 48}, "soz": "Artık aynı zamandayız. Yoğurt değil."}
+    ]
+  },
+  {
+    "id": "priz-mqtt-nabiz",
+    "baslik": "Priz ve dedikodu merkezi",
+    "kategori": "ev",
+    "seviye": 3,
+    "ozet": "Akıllı priz iki baytlık mesajla merkeze hâlâ hayatta olduğunu söyler.",
+    "ders": "MQTT, akıllı ev cihazlarında yaygın, hafif bir mesajlaşma protokolüdür; cihazlar birbirine değil aracı sunucuya (broker) bağlanır. Boş kalan istemci iki baytlık PINGREQ gönderir, aracı iki baytlık PINGRESP ile cevap verir. 1883 şifresiz, 8883 TLS'li bağlantının yaygın portudur.",
+    "kisiler": [
+      {"id": "priz", "ad": "Akıllı priz", "cihaz": "bilinmeyen", "adres": "192.168.1.110", "durum": "Açık. Kapalı. Açık."},
+      {"id": "merkez", "ad": "Akıllı ev merkezi", "cihaz": "sunucu", "adres": "192.168.1.12", "durum": "Herkesin haberi bende"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "priz", "kime": "merkez", "tur": "tcp-veri", "veri": {"port": 1883, "seq": 2001, "ack": 8001, "boy": 2}, "soz": "Pıt. (PINGREQ, iki bayt. Fazlasını yazacak param yok.)"},
+      {"t": 0.004, "kimden": "merkez", "kime": "priz", "tur": "tcp-veri", "veri": {"port": 1883, "seq": 8001, "ack": 2003, "boy": 2}, "soz": "Pıt. (PINGRESP. Seni duydum küçüğüm.)"},
+      {"t": 0.044, "kimden": "priz", "kime": "merkez", "tur": "tcp-ack", "veri": {"port": 1883, "seq": 2003, "ack": 8003}, "soz": "Duyduğunu duydum."},
+      {"t": 22.000, "kimden": "merkez", "kime": "priz", "tur": "tcp-veri", "veri": {"port": 1883, "seq": 8003, "ack": 2003, "boy": 24}, "soz": "Bu arada lamba seni açmanı istiyor. Kendisi söyleyemedi, araya beni koydu."},
+      {"t": 22.040, "kimden": "priz", "kime": "merkez", "tur": "tcp-ack", "veri": {"port": 1883, "seq": 2003, "ack": 8027}, "soz": "Açtım. Bana elektrik verdi, ne yalan söyleyeyim."},
+      {"t": 82.000, "kimden": "priz", "kime": "merkez", "tur": "tcp-veri", "veri": {"port": 1883, "seq": 2003, "ack": 8027, "boy": 2}, "soz": "Pıt. (Hâlâ buradayım. Duvara gömülüyüm, nereye gideyim.)"},
+      {"t": 82.004, "kimden": "merkez", "kime": "priz", "tur": "tcp-veri", "veri": {"port": 1883, "seq": 8027, "ack": 2005, "boy": 2}, "soz": "Pıt. (İyi ki varsın.)"}
+    ]
+  },
+  {
+    "id": "masaustu-uyandirma",
+    "baslik": "Kalk, sabah oldu",
+    "kategori": "ev",
+    "seviye": 2,
+    "ozet": "Telefon, uyuyan masaüstünü sihirli paketle uyandırır.",
+    "ders": "Wake-on-LAN'da 'sihirli paket' 6 bayt FF ve ardından hedef MAC adresinin 16 kez tekrarından oluşur, toplam 102 bayttır. Uyuyan bilgisayarın IP yığını çalışmadığı için paket genellikle yayınla gönderilir ve karşılığında onay gelmez. Özelliğin BIOS/UEFI'de ve ağ kartında açık olması gerekir.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Sabahçı"},
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Zzz (ağ kartı bir gözü açık)"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Hiç uyumadı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "herkes", "tur": "udp", "veri": {"port": 9, "boy": 102}, "soz": "Kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk kalk. (Adını tam 16 kez söyledim.)"},
+      {"t": 14.000, "kimden": "masaustu", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.25"}, "soz": "Kalktım, kalktım. Yatmadan önceki adresim 192.168.1.25'ti, dursun."},
+      {"t": 14.016, "kimden": "modem", "kime": "masaustu", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.25", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Günaydın, yerin sıcak duruyor."},
+      {"t": 15.000, "kimden": "telefon", "kime": "masaustu", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Uyandın mı, yoksa erteledin mi?"},
+      {"t": 15.004, "kimden": "masaustu", "kime": "telefon", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 128}, "soz": "Uyandım. Şimdi 1/47 güncelleme yapıyorum, bana iki saat dokunma."}
+    ]
+  },
+  {
+    "id": "misafir-agi-karsilama",
+    "baslik": "Önce şu formu doldurun",
+    "kategori": "ev",
+    "seviye": 2,
+    "ozet": "Telefon internet var mı diye bakar, araya karşılama sayfası girer.",
+    "ders": "Telefonlar ağa bağlanınca bilinen bir adrese küçük bir HTTP isteği atar ve belirli bir cevap bekler. Karşılama sayfası olan (captive portal) ağlar bu isteği yakalayıp yönlendirme döndürür; telefon da giriş penceresini böyle açar. Oturum açılınca aynı kontrol beklenen cevabı alır.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Misafir telefonu", "cihaz": "telefon", "adres": "192.168.1.150", "durum": "Wi-Fi şifresini fısıldayarak aldı"},
+      {"id": "kontrol", "ad": "Kontrol adresi", "cihaz": "sunucu", "adres": "203.0.113.204", "durum": "Ya ben ya da yerime konuşan biri"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "kontrol", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/internet-var-mi", "sunucu": "kontrol.example.com"}, "soz": "Boş bir cevap bekliyorum. Boşsa internet var demektir."},
+      {"t": 0.008, "kimden": "kontrol", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 302}, "soz": "302. Çok hızlı cevap verdim değil mi? Çünkü ben aslında buranın kapıcısıyım. Form şurada."},
+      {"t": 40.000, "kimden": "telefon", "kime": "kontrol", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/internet-var-mi", "sunucu": "kontrol.example.com"}, "soz": "Formu doldurdum, 34 maddeyi okudum dedim. Yine soruyorum."},
+      {"t": 40.042, "kimden": "kontrol", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 204}, "soz": "204, içerik yok. Bu sefer gerçekten benim. Boşluğumdan tanıdın."}
+    ]
+  }
+]

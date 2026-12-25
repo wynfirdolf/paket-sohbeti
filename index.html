@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ağ kapalı: yalnızca bu klasördeki betik, stil ve ikon yüklenir. "file:" çift tıklayarak açmak içindir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Ağ kayıtlarını cihazların 2004 tarzı sohbeti gibi gösterir. Dosya cihazından çıkmaz.">
+<title>Paket Sohbeti</title>
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+
+<a class="atla" href="#icerik" id="atla">İçeriğe geç</a>
+
+<header class="ust">
+  <div class="marka">
+    <svg width="38" height="36" viewBox="0 0 38 36" aria-hidden="true"><path d="M4 2h30a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H18l-8 7v-7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#1b211f" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 2v11M14 2v11M19 2v11M24 2v11M29 2v11" stroke="#c96a00" stroke-width="2.6"/><path d="M9 20h20" stroke="#1b211f" stroke-width="2.4"/></svg>
+    <h1>Paket Sohbeti</h1>
+  </div>
+  <nav class="gezinme" aria-label="Bölümler">
+    <a href="#/ornekler" data-hedef="ornekler">Sohbetler</a>
+    <a href="#/kayit" data-hedef="kayit">Kendi kaydım</a>
+    <a href="#/rehber" data-hedef="rehber">Nasıl kaydederim?</a>
+  </nav>
+</header>
+
+<main id="icerik" tabindex="-1">
+
+  <!-- EKRAN 1: örnek seçici -->
+  <section class="ekran ekran-ornekler pencere" aria-labelledby="b-ornekler">
+    <div class="pencere-baslik"><h2 id="b-ornekler" tabindex="-1">Kim kiminle konuşmuş?</h2></div>
+    <div class="suzgec">
+      <button class="dugme ana" type="button" data-is="rastgele">Rastgele sohbet</button>
+      <div>
+        <label class="etiket-ust" for="ara">Sohbetlerde ara</label>
+        <input class="alan" id="ara" type="search" autocomplete="off" spellcheck="false" placeholder="DNS, yazıcı, el sıkışma">
+      </div>
+      <fieldset class="seviyeler">
+        <legend class="etiket-ust">Seviye</legend>
+        <div class="seviye-sira">
+          <label><input type="radio" name="seviye" value="0" checked><span>Hepsi</span></label>
+          <label><input type="radio" name="seviye" value="1"><span>Kolay</span></label>
+          <label><input type="radio" name="seviye" value="2"><span>Orta</span></label>
+          <label><input type="radio" name="seviye" value="3"><span>İleri</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="ornek-kaydir">
+      <p class="liste-sayi" id="liste-sayi" role="status"></p>
+      <div id="gruplar"></div>
+    </div>
+  </section>
+
+  <!-- EKRAN 2 ve 3: sohbet, satır ayrıntısı, ders -->
+  <section class="ekran ekran-sohbet pencere sohbet" id="sohbet" aria-labelledby="b-sohbet">
+    <div class="pencere-baslik">
+      <a class="geri" id="geri" href="#/ornekler" aria-label="Sohbet listesine dön"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M14 3l-8 8 8 8"/></svg></a>
+      <h2 id="b-sohbet" tabindex="-1"></h2>
+    </div>
+    <div class="sohbet-govde">
+      <div class="kisiler">
+        <h3 class="gizli-metin">Sohbettekiler</h3>
+        <ul class="kisi-listesi" id="kisi-listesi"></ul>
+        <dl class="kisi-karti" id="kisi-karti" hidden></dl>
+      </div>
+      <div class="konusma">
+        <div class="kayit-araclari" id="kayit-araclari" hidden>
+          <button class="dugme maske-dugme" type="button" aria-pressed="false" aria-label="Adresleri ve adları maskele"><span class="kisa">Maskele</span><span class="uzun">Adresleri ve adları maskele</span></button>
+          <button class="dugme" id="icerik-dugme" type="button" aria-pressed="false" aria-label="Paket içeriğini göster"><span class="kisa">İçeriği göster</span><span class="uzun">Paket içeriğini göster</span></button>
+        </div>
+        <div class="akis" id="akis">
+          <div class="basla" id="basla">
+            <p id="basla-ozet"></p>
+            <button class="dugme ana" type="button" data-is="oynat">Sohbeti başlat</button>
+          </div>
+          <button class="dugme onceki" id="onceki" type="button" hidden></button>
+          <ol id="mesajlar" aria-label="Mesajlar"></ol>
+          <div class="ders" id="ders" hidden>
+            <h3>Dersimiz</h3>
+            <p id="ders-metin"></p>
+            <div class="ders-dugmeler">
+              <button class="dugme" type="button" data-is="bastan">Baştan oynat</button>
+              <button class="dugme" type="button" data-is="rastgele">Rastgele sohbet</button>
+            </div>
+          </div>
+        </div>
+        <button class="dugme asagi-in" id="asagi-in" type="button" hidden>Yeni mesajlara in</button>
+        <div class="yaziyor" id="yaziyor" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="alt-bilgi"><span id="baglanti-hali"></span><span id="sayac"></span></div>
+    <div class="kablo" aria-hidden="true"><div class="kablo-dolu" id="kablo-dolu"></div></div>
+    <div class="oynatici" role="group" aria-label="Oynatma">
+      <button class="dugme ana" id="oynat" type="button" data-is="oynat">Oynat</button>
+      <button class="dugme" id="siradaki" type="button">Sıradaki</button>
+      <button class="dugme" id="tumu" type="button" aria-label="Tümünü göster"><span class="kisa">Tümü</span><span class="uzun">Tümünü göster</span></button>
+      <label><span class="gizli-metin">Oynatma hızı</span>
+        <select class="alan" id="hiz"><option value="0.5">0,5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+      </label>
+    </div>
+  </section>
+
+  <!-- EKRAN 4: kendi kaydını aç -->
+  <section class="ekran ekran-kayit pencere bolum" aria-labelledby="b-kayit">
+    <div class="pencere-baslik"><h2 id="b-kayit" tabindex="-1">Kendi kaydını aç</h2></div>
+    <div class="pencere-ic">
+      <div id="k-bos" data-kayit-hali>
+        <div class="birak" id="birak">
+          <h3>Kaydı buraya bırak</h3>
+          <p>.pcap ya da .pcapng, en çok <span class="sinir"></span></p>
+          <label class="dugme ana">Dosya seç<input class="gizli-metin" id="dosya" type="file" accept=".pcap,.pcapng,.cap"></label>
+        </div>
+      </div>
+      <div id="k-okunuyor" data-kayit-hali hidden>
+        <h3 id="okunan-ad"></h3>
+        <p>Paketler okunuyor.</p>
+        <progress id="okuma" max="100" value="0" aria-labelledby="okunan-ad"></progress>
+        <div class="sira"><button class="dugme" type="button" id="vazgec" data-is="kayit-bos">Vazgeç</button></div>
+      </div>
+      <div class="uyari" id="k-hata" data-kayit-hali hidden>
+        <h3 id="hata-baslik" tabindex="-1"></h3>
+        <p id="hata-metin"></p>
+        <button class="dugme ana" type="button" data-is="kayit-bos">Başka dosya seç</button>
+      </div>
+      <div id="k-secim" data-kayit-hali hidden>
+        <h3 id="secim-baslik" tabindex="-1">Hangi konuşmayı izleyelim?</h3>
+        <p class="metin" id="secim-ozet"></p>
+        <ul class="kayit-uyari" id="kayit-uyari"></ul>
+        <div class="secim-araclari">
+          <div><label class="etiket-ust" for="konusma-ara">Ad, adres ya da port ara</label><input class="alan" id="konusma-ara" type="search" autocomplete="off" spellcheck="false"></div>
+          <div><label class="etiket-ust" for="konusma-sirala">Sırala</label>
+            <select class="alan" id="konusma-sirala"><option value="paket">En konuşkan</option><option value="sorun">Önce sorunlular</option><option value="bas">İlk konuşan</option></select></div>
+        </div>
+        <ul class="konusmalar" id="konusmalar"></ul>
+        <button class="dugme secim-alt" id="konusma-devam" type="button" hidden></button>
+        <div class="sira secim-alt">
+          <button class="dugme maske-dugme" type="button" aria-pressed="false">Adresleri ve adları maskele</button>
+          <button class="dugme" type="button" data-is="kayit-bos">Başka dosya seç</button>
+        </div>
+      </div>
+      <div class="not metin">
+        <strong>Bu sayfa dosyanı hiçbir yere göndermez.</strong>
+        Kaydı tarayıcın okur, sayfa kapanınca unutur. Alan adları görünür, paket içeriği gizli başlar. Ekran görüntüsü paylaşacaksan önce maskele.
+      </div>
+      <div class="kaydin-yok">
+        <h3>Kaydın yok mu?</h3>
+        <div class="sira">
+          <a class="dugme" href="#/rehber/claude">Claude'a yaptır</a>
+          <a class="dugme" href="#/rehber">Kendim kaydedeyim</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EKRAN 5: Claude'a yaptır ve rehber. Adımlar js/rehber.js dosyasından gelir. -->
+  <section class="ekran ekran-rehber pencere bolum" aria-labelledby="b-rehber">
+    <div class="pencere-baslik"><h2 id="b-rehber" tabindex="-1">Kendi kaydını nasıl alırsın?</h2></div>
+    <div class="pencere-ic">
+      <div class="not metin"><strong>Önce izin.</strong> Yalnızca kendi cihazının ya da izinli olduğun ağın trafiğini kaydet. Merak, izin yerine geçmez.</div>
+      <div class="claude" id="claude">
+        <h3 id="b-claude" tabindex="-1">Claude'a yaptır</h3>
+        <div id="prompt-yeri"></div>
+        <ol class="akis-uc">
+          <li>Metni Claude Code'a yapıştır.</li>
+          <li>İstediği komutu oku, uygunsa onayla.</li>
+          <li>Çıkan dosyayı bu sayfaya sürükle ya da <a href="#/kayit">dosyayı seç</a>.</li>
+        </ol>
+        <a class="ikincil" href="claude-kayit.md">Claude ne yapacak, dosyayı kendin oku</a>
+      </div>
+      <div id="wireshark">
+        <h3>Tıklayarak: Wireshark</h3>
+        <p class="metin">Elle en kolay yol. Üç sistemde de aynı adımlar.</p>
+        <ol class="adimlar" id="wireshark-adimlar"></ol>
+      </div>
+      <div>
+        <h3>Program kurmadan: hazır komutlar</h3>
+        <p class="metin">Bir siteye bağlanır ve o konuşmayı kaydeder: önce adres sorulur, sonra el sıkışılır, gerisi şifreli.</p>
+        <div class="sekmeler" role="tablist" aria-label="İşletim sistemi" id="sekmeler">
+          <button role="tab" type="button" id="s-mac" aria-controls="p-mac">macOS</button>
+          <button role="tab" type="button" id="s-win" aria-controls="p-win">Windows</button>
+          <button role="tab" type="button" id="s-lin" aria-controls="p-lin">Linux</button>
+        </div>
+        <div class="sekme-ic" role="tabpanel" id="p-mac" aria-labelledby="s-mac"></div>
+        <div class="sekme-ic" role="tabpanel" id="p-win" aria-labelledby="s-win"></div>
+        <div class="sekme-ic" role="tabpanel" id="p-lin" aria-labelledby="s-lin"></div>
+      </div>
+      <div>
+        <h3>Olmadıysa</h3>
+        <dl class="sorunlar" id="sorunlar"></dl>
+      </div>
+      <div class="not metin">
+        <strong>Dosyayı birine göndermeden önce bir düşün.</strong>
+        Kayıtta girdiğin sitelerin adları, IP ve MAC adresleri, evdeki cihazların adları bulunabilir. Şifresiz bağlantılarda sayfa adresleri, form bilgileri ve parolalar da olabilir. Buradaki maske yalnızca ekrandaki görüntüyü gizler, dosyayı değiştirmez. İşin bitince dosyayı sil.
+      </div>
+      <a class="ikincil" href="KAYIT-REHBERI.md">Rehberin tamamı: ping, DHCP, yazıcı arama ve öteki tarifler</a>
+    </div>
+  </section>
+</main>
+
+<div class="gizli-metin" id="duyuru" role="status" aria-live="polite"></div>
+
+<noscript><p class="bolum">Sohbetin açılması için JavaScript gerekiyor. Kaydı okuyan da o.</p></noscript>
+<script src="js/ornekler.js"></script>
+<script src="js/cozucu.js"></script>
+<script src="js/ceviri.js"></script>
+<script src="js/rehber.js"></script>
+<script src="js/arayuz.js"></script>
+</body>
+</html>

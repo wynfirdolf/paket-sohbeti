@@ -1,0 +1,154 @@
+[
+  {
+    "id": "arp-bu-adres-kimin",
+    "baslik": "Pardon, bu adres kimin?",
+    "kategori": "tanisma",
+    "seviye": 1,
+    "ozet": "Laptop, IP'sini bildiği yönlendiricinin MAC adresini bütün odaya sorar.",
+    "ders": "ARP, aynı yerel ağdaki bir IPv4 adresinin MAC karşılığını bulur. Soru yayınla herkese gider, cevap genellikle yalnızca sorana döner. Adresin sahibi olmayan cihazlar soruya cevap vermez.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "İsim biliyor, yüz bilmiyor"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Kapıdayım"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.1", "mac": "00:00:5e:00:53:20"}, "soz": "Herkese selam, 192.168.1.1 hanginiz? Bağırdığım için özür dilerim, usul böyle."},
+      {"t": 0.001, "kimden": "modem", "kime": "laptop", "tur": "arp-cevap", "veri": {"ip": "192.168.1.1", "mac": "00:00:5e:00:53:01"}, "soz": "Benim. MAC adresim 00:00:5e:00:53:01. Bunu sadece sana söylüyorum."},
+      {"t": 0.002, "kimden": "laptop", "kime": "modem", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Kaydettim. Bir de çağrı bırakayım, sende de numaram kalsın."},
+      {"t": 0.003, "kimden": "modem", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 64}, "soz": "Numaran zaten sorunun içindeydi. Ama incelik etmişsin."}
+    ]
+  },
+  {
+    "id": "dhcp-dort-adim",
+    "baslik": "Kiralık adres, sahibinden",
+    "kategori": "tanisma",
+    "seviye": 1,
+    "ozet": "Ağa yeni gelen telefon dört adımda IP adresi kiralar.",
+    "ders": "DHCP dört adımda adres verir: keşif, teklif, istek ve onay (DORA). İstemcinin henüz adresi olmadığı için keşif ve istek mesajları yayınla gider. Adres kalıcı değildir, belirli bir süre için kiralanır.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Ev arıyor, eşyasız olur"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Emlak işlerine de bakar"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Merhaba, yeni geldim. Kalacak bir adresim yok. Kiralık bir şey bilen var mı?"},
+      {"t": 0.021, "kimden": "modem", "kime": "telefon", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.34", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "192.168.1.34 boş. 24 saatliğine senin. Depozito yok, komşular sessiz."},
+      {"t": 0.024, "kimden": "telefon", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.34", "sunucu": "192.168.1.1"}, "soz": "192.168.1.1'in teklifini kabul ediyorum. Başka teklif veren olduysa duysun diye herkese yazdım."},
+      {"t": 0.040, "kimden": "modem", "kime": "telefon", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.34", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Hayırlı olsun. Ağ geçidi ve DNS bilgisi de zarfın içinde."},
+      {"t": 0.045, "kimden": "telefon", "kime": "herkes", "tur": "arp-duyuru", "veri": {"ip": "192.168.1.34", "mac": "00:00:5e:00:53:34"}, "soz": "Arkadaşlar 192.168.1.34 artık benim. Ev hediyesi olarak bant genişliği alabilirim."}
+    ]
+  },
+  {
+    "id": "dhcp-kira-yenileme",
+    "baslik": "Kontratın yarısında gelen telefon",
+    "kategori": "tanisma",
+    "seviye": 2,
+    "ozet": "Laptop, kira süresi bitmeden adresini iki mesajla uzatır.",
+    "ders": "DHCP istemcisi varsayılan olarak kira süresinin yarısında (T1) adresini yenilemeyi dener. Sunucuyu bildiği için isteği doğrudan ona gönderir; keşif ve teklif adımları tekrarlanmaz. Cevap gelmezse sürenin yaklaşık yüzde 87,5'inde (T2) isteği yayınla dener.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Kirasını hiç geciktirmedi"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Kontratları dosyalıyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.20", "sunucu": "192.168.1.1"}, "soz": "192.168.1.20'yi tutuyorum. Manzarası yok ama ağ geçidine yakın."},
+      {"t": 0.018, "kimden": "modem", "kime": "laptop", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.20", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Bir günlüğüne senin. Yarın bu saatte görüşürüz."},
+      {"t": 43200.018, "kimden": "laptop", "kime": "modem", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.20"}, "soz": "Daha yarısındayız ama ben son güne iş bırakmam. Uzatalım mı?"},
+      {"t": 43200.031, "kimden": "modem", "kime": "laptop", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.20", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Uzattım, sayaç baştan başladı. Zam da yapmadım, kimseye söyleme."}
+    ]
+  },
+  {
+    "id": "dhcp-eski-adres-reddi",
+    "baslik": "Orası eski evindi",
+    "kategori": "tanisma",
+    "seviye": 2,
+    "ozet": "Başka ağdan gelen laptop eski adresini ister, reddedilir ve baştan başlar.",
+    "ders": "İstemci hatırladığı adresi keşif yapmadan doğrudan isteyebilir. Adres bu ağa uymuyorsa DHCP sunucusu ret (DHCPNAK) gönderir. İstemci o adresi bırakıp keşif adımına döner.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.27", "durum": "Kafası hâlâ ofiste"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Evdeyiz, sakin ol"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.0.2.45"}, "soz": "Her zamanki masam lütfen: 192.0.2.45."},
+      {"t": 0.012, "kimden": "modem", "kime": "herkes", "tur": "dhcp-ret", "veri": {"sunucu": "192.168.1.1"}, "soz": "Burası ofis değil. Burada terlik giyiliyor. Ret."},
+      {"t": 0.030, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Peki. Sıfırdan alalım: adres dağıtan biri var mı?"},
+      {"t": 0.052, "kimden": "modem", "kime": "laptop", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.27", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Hoş geldin. 192.168.1.27, koltuğa yakın."},
+      {"t": 0.055, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.27", "sunucu": "192.168.1.1"}, "soz": "Alıyorum. Mesai bitti sayılır mı?"},
+      {"t": 0.070, "kimden": "modem", "kime": "laptop", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.27", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Adres onaylandı. Mesai konusu benim katmanımı aşar."}
+    ]
+  },
+  {
+    "id": "dhcp-anahtari-birakmak",
+    "baslik": "Anahtar paspasın altında",
+    "kategori": "tanisma",
+    "seviye": 2,
+    "ozet": "Laptop adresini geri verir, sonra yeniden adres ister.",
+    "ders": "DHCPRELEASE, istemcinin adresi süresi dolmadan geri verdiğini bildirir ve sunucu buna cevap göndermez. Windows'ta ipconfig /release bunu yapar. Birçok cihaz ağdan ayrılırken bu mesajı hiç göndermez, adres kira bitene kadar ayrılmış kalır.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Taşınıyor, sonra vazgeçiyor"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Vedalarda konuşamıyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "modem", "tur": "dhcp-birakma", "veri": {"ip": "192.168.1.20", "sunucu": "192.168.1.1"}, "soz": "Adresi boşalttım, badanası duruyor. Cevap yazmana gerek yok, zaten yazmazsın."},
+      {"t": 6.200, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-kesif", "veri": {}, "soz": "Selam, ben yeni biriyim. Adres var mı?"},
+      {"t": 6.221, "kimden": "modem", "kime": "laptop", "tur": "dhcp-teklif", "veri": {"ip": "192.168.1.20", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Seni MAC adresinden tanıdım. Buyur, eski odan."},
+      {"t": 6.224, "kimden": "laptop", "kime": "herkes", "tur": "dhcp-istek", "veri": {"ip": "192.168.1.20", "sunucu": "192.168.1.1"}, "soz": "Altı saniye ayrı kaldık, insan özlüyor. Alıyorum."},
+      {"t": 6.239, "kimden": "modem", "kime": "laptop", "tur": "dhcp-onay", "veri": {"ip": "192.168.1.20", "sure": 86400, "sunucu": "192.168.1.1"}, "soz": "Onaylandı. Bu konuyu bir daha açmayalım."}
+    ]
+  },
+  {
+    "id": "ndp-ipv6-komsu",
+    "baslik": "Bağırmadan komşu bulma sanatı",
+    "kategori": "tanisma",
+    "seviye": 2,
+    "ozet": "IPv6'da laptop önce kendi adresini yoklar, sonra yönlendiriciyi bulur.",
+    "ders": "IPv6'da ARP yoktur; işi ICMPv6 üzerinden çalışan Komşu Bulma (NDP) yapar. Cihaz yeni bir adresi kullanmadan önce başkasında olup olmadığını sorar, cevap gelmezse adresi kullanır. Sorular yayın yerine çoklu yayınla gider.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "2001:db8:1::20", "durum": "Adresi uzun, sabrı da"},
+      {"id": "modem", "ad": "Yönlendirici", "cihaz": "yonlendirici", "adres": "2001:db8:1::1", "durum": "İki dil biliyor: v4 ve v6"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "herkes", "tur": "ndp-soru", "veri": {"ip": "2001:db8:1::20", "yoklama": true}, "soz": "2001:db8:1::20 olan var mı? Varsa söylesin, yoksa ben olacağım."},
+      {"t": 1.010, "kimden": "laptop", "kime": "herkes", "tur": "ndp-soru", "veri": {"ip": "2001:db8:1::1", "mac": "00:00:5e:00:53:20"}, "soz": "İtiraz gelmedi, adres benim. Şimdi 2001:db8:1::1'i arıyorum, ilgilisine yazdım."},
+      {"t": 1.011, "kimden": "modem", "kime": "laptop", "tur": "ndp-cevap", "veri": {"ip": "2001:db8:1::1", "mac": "00:00:5e:00:53:01"}, "soz": "Benim. Bağırmadan sormuşsun, IPv4 çocukları da böyle olsa."},
+      {"t": 1.013, "kimden": "laptop", "kime": "modem", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Adresini bir nefeste söyleyebildim, bunu kutlamak için yazıyorum."},
+      {"t": 1.014, "kimden": "modem", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 64}, "soz": "Çift iki nokta olmasa ikimiz de yaşlanırdık."}
+    ]
+  },
+  {
+    "id": "arp-nobet-degisimi",
+    "baslik": "Nöbeti devraldım",
+    "kategori": "tanisma",
+    "seviye": 3,
+    "ozet": "Yedek yönlendirici aynı IP'yi üstlenir ve yeni MAC adresini duyurur.",
+    "ders": "Karşılıksız ARP (gratuitous ARP), kimse sormadan yapılan bir duyurudur. Yedekli sistemlerde bir IP başka cihaza geçince komşuların ARP tablosunu ve anahtarların MAC tablosunu hızla güncellemeye yarar. ARP'de kimlik doğrulama olmadığı için aynı yöntem kötüye de kullanılabilir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Geçide alışmıştı"},
+      {"id": "asil", "ad": "Asıl yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Fişi temizlikçi çekti"},
+      {"id": "yedek", "ad": "Yedek yönlendirici", "cihaz": "yonlendirici", "adres": "192.168.1.1", "durum": "Üç yıldır bu anı bekliyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "asil", "tur": "ping", "veri": {"sira": 1, "ttl": 64}, "soz": "Geçit, orada mısın? Alışkanlıktan soruyorum."},
+      {"t": 0.001, "kimden": "asil", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 1, "ttl": 64}, "soz": "Buradayım. Bana bir şey olmaz."},
+      {"t": 1.000, "kimden": "laptop", "kime": "asil", "tur": "ping", "veri": {"sira": 2, "ttl": 64}, "soz": "Yine ben. Bir süpürge sesi geliyor, her şey yolunda mı?"},
+      {"t": 3.400, "kimden": "yedek", "kime": "herkes", "tur": "arp-duyuru", "veri": {"ip": "192.168.1.1", "mac": "00:00:5e:00:53:02"}, "soz": "Dikkat: 192.168.1.1 artık bende. MAC adresi değişti, hizmet değişmedi. Bu konuşmaya çok çalıştım."},
+      {"t": 4.000, "kimden": "laptop", "kime": "yedek", "tur": "ping", "veri": {"sira": 3, "ttl": 64}, "soz": "Sesin değişmiş ama adres aynı. Kabul."},
+      {"t": 4.001, "kimden": "yedek", "kime": "laptop", "tur": "ping-cevap", "veri": {"sira": 3, "ttl": 64}, "soz": "Buyurun efendim. Sahne benim."}
+    ]
+  },
+  {
+    "id": "arp-hala-sen-misin",
+    "baslik": "Hâlâ sen misin?",
+    "kategori": "tanisma",
+    "seviye": 3,
+    "ozet": "Sunucu eskiyen ARP kaydını bu kez yalnızca ilgilisine sorarak doğrular.",
+    "ders": "ARP kayıtları bir süre önbellekte tutulur ve eskiyince doğrulanması gerekir. Linux gibi bazı sistemler bilinen MAC adresine önce tekil (unicast) ARP sorusu gönderir; cevap gelmezse yayına döner. Bu yüzden kayıtta yayın olmayan ARP soruları görmek normaldir.",
+    "kisiler": [
+      {"id": "sunucu", "ad": "Ev sunucusu", "cihaz": "sunucu", "adres": "192.168.1.10", "durum": "Rehberini güncel tutar"},
+      {"id": "yazici", "ad": "Yazıcı", "cihaz": "yazici", "adres": "192.168.1.60", "durum": "Uyku modunda, uyandırana aşk olsun"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu", "kime": "herkes", "tur": "arp-soru", "veri": {"ip": "192.168.1.60", "mac": "00:00:5e:00:53:10"}, "soz": "192.168.1.60 kimdeyse bana yazsın."},
+      {"t": 0.004, "kimden": "yazici", "kime": "sunucu", "tur": "arp-cevap", "veri": {"ip": "192.168.1.60", "mac": "00:00:5e:00:53:60"}, "soz": "Bende. Toner sorma."},
+      {"t": 95.000, "kimden": "sunucu", "kime": "yazici", "tur": "arp-soru", "veri": {"ip": "192.168.1.60", "mac": "00:00:5e:00:53:10"}, "soz": "Kaydın eskidi. Mahalleyi ayağa kaldırmadan sana sorayım: numaran aynı mı?"},
+      {"t": 95.005, "kimden": "yazici", "kime": "sunucu", "tur": "arp-cevap", "veri": {"ip": "192.168.1.60", "mac": "00:00:5e:00:53:60"}, "soz": "Aynı. Bir buçuk dakikada kimlik değiştirecek enerjim yok."}
+    ]
+  }
+]

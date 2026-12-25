@@ -1,0 +1,181 @@
+[
+  {
+    "id": "http-tamamdir",
+    "baslik": "Bir sayfa rica edecektim",
+    "kategori": "web",
+    "seviye": 1,
+    "ozet": "Laptop sayfayı ister, sunucu 200 ile verir, resim ayrıca istenir.",
+    "ders": "HTTP istek ve cevaplardan oluşur; GET bir kaynağı ister, 200 isteğin başarılı olduğunu söyler. Sayfadaki resim, stil ve betik dosyaları ayrı isteklerle alınır. Şifresiz HTTP'de yol ve içerik ağda okunabilir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Sayfa yükleniyor, kendisi de"},
+      {"id": "sunucu", "ad": "Web sunucusu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Sipariş alıyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/", "sunucu": "www.example.com"}, "soz": "Ana sayfadan bir tane alabilir miyim?"},
+      {"t": 0.030, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200, afiyet olsun. Resimler ayrı tabakta, onları da isteyeceksin."},
+      {"t": 0.045, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/kedi.jpg", "sunucu": "www.example.com"}, "soz": "İçinde kedi varmış. Kediyi de alayım."},
+      {"t": 0.090, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Kedi yolda, 2 megabayt, tüylü."},
+      {"t": 0.120, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/stil.css", "sunucu": "www.example.com"}, "soz": "Bir de stil. Kedi sayfada çok sade durdu."},
+      {"t": 0.150, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Kediye yuvarlak köşe verdim."}
+    ]
+  },
+  {
+    "id": "http-guvenli-kapi",
+    "baslik": "Arka sokaktan değil, ön kapıdan",
+    "kategori": "web",
+    "seviye": 1,
+    "ozet": "80 numaralı porta gelen ziyaretçi 301 ile HTTPS'e gönderilir.",
+    "ders": "301, kaynağın kalıcı olarak başka adrese taşındığını söyler; yeni adres Location başlığındadır. Tarayıcılar bu cevabı hatırlayabilir. Siteler ziyaretçiyi şifresiz HTTP'den HTTPS'e geçirmek için bunu sık kullanır.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "s harfini unutmuş"},
+      {"id": "sunucu", "ad": "Web sunucusu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "80'de yalnızca tabela var"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/", "sunucu": "www.example.com"}, "soz": "Ana sayfayı alayım. Bunu bütün kafe duyacak şekilde söylüyorum."},
+      {"t": 0.028, "kimden": "sunucu", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 301}, "soz": "301. Bu kapı kalıcı olarak kapandı, https'e buyurun. Orada fısıldayabiliyoruz."},
+      {"t": 0.030, "kimden": "telefon", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 5200, "pencere": 65535}, "soz": "443'e geçtim. Sesim çok mu çıkmıştı?"},
+      {"t": 0.055, "kimden": "sunucu", "kime": "telefon", "tur": "tcp-synack", "veri": {"port": 443, "seq": 77000, "ack": 5201, "pencere": 65160}, "soz": "Arka masadakiler ne okuyacağını not aldı."},
+      {"t": 0.056, "kimden": "telefon", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 5201, "ack": 77001, "pencere": 65535}, "soz": "Neyse ki ana sayfaydı."},
+      {"t": 0.057, "kimden": "telefon", "kime": "sunucu", "tur": "tls-istemci", "veri": {"sni": "www.example.com", "surum": "TLS 1.3", "boy": 517}, "soz": "Perdeyi çekelim. Asıl okuyacaklarım şimdi başlıyor."}
+    ]
+  },
+  {
+    "id": "http-aradiginiz-sayfa",
+    "baslik": "Dün buradaydı, yemin ederim",
+    "kategori": "web",
+    "seviye": 1,
+    "ozet": "Eski bağlantı 404 verir, silinmiş olan ise 410 ile kesin konuşur.",
+    "ders": "404, sunucunun istenen kaynağı bulamadığını söyler; sunucuya ulaşılmıştır, sorun yoldadır. 410 ise kaynağın kaldırıldığını ve dönmesinin beklenmediğini belirtir. Kod 4 ile başlıyorsa genellikle isteğe bakılır.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "2009'dan kalma yer imleri"},
+      {"id": "sunucu", "ad": "Web sunucusu", "cihaz": "sunucu", "adres": "198.51.100.30", "durum": "Çekmeceleri biliyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/zil-sesleri/polifonik.html", "sunucu": "arsiv.example.org"}, "soz": "Polifonik zil sesleri sayfası lütfen. Yer imlerimde duruyor."},
+      {"t": 0.041, "kimden": "sunucu", "kime": "masaustu", "tur": "http-cevap", "veri": {"kod": 404}, "soz": "404. Aradım, bulamadım. Hiç olmamış da olabilir, bilemiyorum."},
+      {"t": 3.000, "kimden": "masaustu", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/ziyaretci-defteri", "sunucu": "arsiv.example.org"}, "soz": "Ziyaretçi defteri? Oraya duygusal şeyler yazmıştım."},
+      {"t": 3.040, "kimden": "sunucu", "kime": "masaustu", "tur": "http-cevap", "veri": {"kod": 410}, "soz": "410. O gitti ve dönmeyecek. Bunu bilerek söylüyorum, umut vermeyeyim."},
+      {"t": 9.000, "kimden": "masaustu", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/", "sunucu": "arsiv.example.org"}, "soz": "Peki. Ana sayfa duruyor mu bari?"},
+      {"t": 9.038, "kimden": "sunucu", "kime": "masaustu", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. O hep burada. Gel otur biraz."}
+    ]
+  },
+  {
+    "id": "http-ic-sikinti",
+    "baslik": "Sorun sende değil, bende",
+    "kategori": "web",
+    "seviye": 2,
+    "ozet": "Sunucudaki program hata verir, ziyaretçiye 500 döner.",
+    "ders": "500, sunucunun beklenmeyen bir hatayla karşılaştığını söyleyen genel bir koddur. Ağ ve bağlantı çalışıyordur; neden sunucunun hata günlüğünde aranır. GET gibi güvenli istekler tekrar denenebilir, POST tekrarı ise aynı işlemi iki kez yaptırabilir.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Formu üçüncü kez doldurdu"},
+      {"id": "sunucu", "ad": "Uygulama sunucusu", "cihaz": "sunucu", "adres": "203.0.113.20", "durum": "Cuma 17.55'te güncellendi"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/form", "sunucu": "basvuru.example.com"}, "soz": "Başvuru formunu alabilir miyim?"},
+      {"t": 0.045, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Buyurun form, kaleminiz var mı?"},
+      {"t": 240.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "POST", "yol": "/form", "sunucu": "basvuru.example.com"}, "soz": "Dört dakikada doldurdum. Anne kızlık soyadına kadar her şey içinde."},
+      {"t": 240.310, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 500}, "soz": "500. İçimde bir şey koptu ama ne olduğunu sana söyleyemem, günlüğüme yazdım."},
+      {"t": 245.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/form", "sunucu": "basvuru.example.com"}, "soz": "Boş formu hâlâ verebiliyor musun?"},
+      {"t": 245.044, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Boş form vermekte üstüme yok. Doldurulunca panikliyorum."}
+    ]
+  },
+  {
+    "id": "http-kapasite-dolu",
+    "baslik": "Şu an çok doluyuz",
+    "kategori": "web",
+    "seviye": 2,
+    "ozet": "Bilet satışında sunucu 503 verir ve ne zaman gelineceğini söyler.",
+    "ders": "503, sunucunun aşırı yük veya bakım yüzünden geçici olarak hizmet veremediğini söyler. Retry-After başlığı ne kadar beklenmesi gerektiğini bildirebilir. Hemen ve sürekli yeniden denemek yükü artırır.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Parmağı yenile tuşunda"},
+      {"id": "sunucu", "ad": "Bilet sunucusu", "cihaz": "sunucu", "adres": "203.0.113.99", "durum": "Bir kişilik yerde 40 bin kişi"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/konser", "sunucu": "bilet.example.com"}, "soz": "İki bilet, ön sıra, yan yana."},
+      {"t": 1.900, "kimden": "sunucu", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 503}, "soz": "503. Ayaktayım ama ayakta duracak hâlim yok. Retry-After: 30."},
+      {"t": 2.000, "kimden": "telefon", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/konser", "sunucu": "bilet.example.com"}, "soz": "30 saniye geçti say."},
+      {"t": 4.100, "kimden": "sunucu", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 503}, "soz": "503. Saniyenin onda biri geçti. Ben yoğunum, sen yaramazsın."},
+      {"t": 34.200, "kimden": "telefon", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/konser", "sunucu": "bilet.example.com"}, "soz": "Bu kez gerçekten bekledim. Büyüdüm sayılır."},
+      {"t": 34.600, "kimden": "sunucu", "kime": "telefon", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Buyurun içeri. Biletler bitti ama sayfa çok güzel."}
+    ]
+  },
+  {
+    "id": "http-degisen-bir-sey-yok",
+    "baslik": "Bıraktığın gibi",
+    "kategori": "web",
+    "seviye": 2,
+    "ozet": "Tarayıcı elindeki kopyanın güncel olup olmadığını sorar, 304 alır.",
+    "ders": "Tarayıcı sakladığı kopyayı ETag veya son değişiklik tarihiyle sunucuya doğrulatabilir. Dosya değişmediyse sunucu gövde göndermeden 304 döner ve tarayıcı kendi kopyasını kullanır. Bu, bant genişliğinden tasarruf sağlar ama yine bir gidiş dönüş ister.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Hiçbir şeyi atmaz"},
+      {"id": "sunucu", "ad": "Web sunucusu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Logo 2016'dan beri aynı"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/logo.png", "sunucu": "www.example.com"}, "soz": "Logoyu alabilir miyim?"},
+      {"t": 0.050, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Arkasına ETag yazdım, sonra lazım olur."},
+      {"t": 3600.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/logo.png", "sunucu": "www.example.com"}, "soz": "Bendeki logonun etiketi şu. Hâlâ moda mı?"},
+      {"t": 3600.025, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 304}, "soz": "304. Değişen bir şey yok, sendekini giy."},
+      {"t": 90000.000, "kimden": "laptop", "kime": "sunucu", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/logo.png", "sunucu": "www.example.com"}, "soz": "Ertesi gün oldu. Aynı etiketle geldim."},
+      {"t": 90000.052, "kimden": "sunucu", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200, yenisini veriyorum. Ajans tuttular, logo iki piksel sola kaydı."}
+    ]
+  },
+  {
+    "id": "quic-aceleci",
+    "baslik": "Tanışma ve şifre tek seferde",
+    "kategori": "web",
+    "seviye": 2,
+    "ozet": "QUIC, bağlantı kurma ile TLS'i aynı mesajlarda halleder.",
+    "ders": "QUIC, UDP üzerinde çalışır ve HTTP/3'ün taşıyıcısıdır. Bağlantı kurma ile TLS 1.3 el sıkışması birleştiği için ilk bağlantıda genellikle bir gidiş dönüş yeter. İstemcinin ilk paketini taşıyan UDP yükü en az 1200 bayta tamamlanır.",
+    "kisiler": [
+      {"id": "telefon", "ad": "Telefon", "cihaz": "telefon", "adres": "192.168.1.34", "durum": "Kapıda ayakkabısını giyerken yazıyor"},
+      {"id": "sunucu", "ad": "Video sunucusu", "cihaz": "sunucu", "adres": "203.0.113.33", "durum": "Merdivenleri ikişer iner"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "telefon", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Selam, bu da anahtar payım. 1200 bayta tamamladım, boşluk değil nezaket."},
+      {"t": 0.022, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Selam, bu benimki. Kimliğim de aynı pakette, vakit kaybetmeyelim."},
+      {"t": 0.023, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Kimliğin arka yüzü. Tek pakete sığmadım, kilo aldım."},
+      {"t": 0.025, "kimden": "telefon", "kime": "sunucu", "tur": "quic", "veri": {"port": 443, "boy": 1200}, "soz": "Onayladım ve videoyu da istedim. TCP olsa hâlâ merhabalaşıyorduk."},
+      {"t": 0.048, "kimden": "sunucu", "kime": "telefon", "tur": "quic", "veri": {"port": 443, "boy": 1250}, "soz": "Video geliyor. Reklamı önden yolladım, o hiç kaybolmaz."}
+    ]
+  },
+  {
+    "id": "http-yavas-gel",
+    "baslik": "Bir nefes al evladım",
+    "kategori": "web",
+    "seviye": 2,
+    "ozet": "Betik saniyede bir istek atınca sunucu 429 ile frene basar.",
+    "ders": "429, istemcinin belirli sürede çok fazla istek gönderdiğini söyler. İyi davranan istemci Retry-After değerine uyar ya da bekleme süresini her seferinde artırır. 503'ten farkı, sorunun genel yük değil bu istemcinin hızı olmasıdır.",
+    "kisiler": [
+      {"id": "sunucu2", "ad": "Hevesli betik", "cihaz": "sunucu", "adres": "192.0.2.77", "durum": "while true"},
+      {"id": "api", "ad": "Hava durumu API'si", "cihaz": "sunucu", "adres": "203.0.113.120", "durum": "Hava aynı, sorma"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu2", "kime": "api", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/hava", "sunucu": "api.example.net"}, "soz": "Hava nasıl?"},
+      {"t": 0.030, "kimden": "api", "kime": "sunucu2", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Parçalı bulutlu."},
+      {"t": 1.000, "kimden": "sunucu2", "kime": "api", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/hava", "sunucu": "api.example.net"}, "soz": "Peki şimdi?"},
+      {"t": 1.030, "kimden": "api", "kime": "sunucu2", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Aynı bulut."},
+      {"t": 2.000, "kimden": "sunucu2", "kime": "api", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/hava", "sunucu": "api.example.net"}, "soz": "Ya şimdi?"},
+      {"t": 2.030, "kimden": "api", "kime": "sunucu2", "tur": "http-cevap", "veri": {"kod": 429}, "soz": "429. Hava değil, sen değiştin. Retry-After: 60, pencereden bak."},
+      {"t": 62.100, "kimden": "sunucu2", "kime": "api", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/hava", "sunucu": "api.example.net"}, "soz": "Bir dakika boyunca kendimi dinledim. Hava nasıl?"},
+      {"t": 62.130, "kimden": "api", "kime": "sunucu2", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Bulut gitti. Bak, sabredince oluyormuş."}
+    ]
+  },
+  {
+    "id": "http-ben-caydanligim",
+    "baslik": "Kahve isteyen çaydanlık",
+    "kategori": "web",
+    "seviye": 3,
+    "ozet": "Mutfaktaki çaydanlık kahve isteğini 418 ile geri çevirir.",
+    "ders": "418, 1998'de 1 Nisan şakası olarak yayımlanan RFC 2324'ten gelir ve gerçek bir HTTP standardı değildir. Yine de bazı yazılımlar kullandığı için güncel HTTP standardı bu numarayı ayrılmış tutar. Yani başka bir anlam için atanmaması bilinçli bir karardır.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Uykusuz, güncelleme gecesi"},
+      {"id": "caydanlik", "ad": "Akıllı çaydanlık", "cihaz": "bilinmeyen", "adres": "192.168.1.118", "durum": "Demleniyor, rahatsız etmeyin"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "caydanlik", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/kahve", "sunucu": "caydanlik.example"}, "soz": "Bir kahve lütfen. Sert olsun, sürücü yükleyeceğim."},
+      {"t": 0.018, "kimden": "caydanlik", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 418}, "soz": "418. Ben çaydanlığım. Bu bir hata değil, bir kimlik beyanıdır."},
+      {"t": 5.000, "kimden": "laptop", "kime": "caydanlik", "tur": "http-istek", "veri": {"yontem": "GET", "yol": "/cay", "sunucu": "caydanlik.example"}, "soz": "Affedersin. Çay?"},
+      {"t": 5.018, "kimden": "caydanlik", "kime": "laptop", "tur": "http-cevap", "veri": {"kod": 200}, "soz": "200. Bak nasıl da anlaşıyoruz. Açık mı, demli mi?"}
+    ]
+  }
+]

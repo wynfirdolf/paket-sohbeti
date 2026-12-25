@@ -1,0 +1,168 @@
+[
+  {
+    "id": "tcp-uclu-el-sikisma",
+    "baslik": "Orada mısın?",
+    "kategori": "baglanti",
+    "seviye": 1,
+    "ozet": "İki cihaz konuşmadan önce üç mesajla birbirini duyduğunu doğrular.",
+    "ders": "TCP bağlantısı SYN, SYN-ACK ve ACK ile kurulur. İki taraf da kendi başlangıç sıra numarasını bildirir ve karşı tarafınkini bir fazlasıyla onaylar. Böylece her iki yönün de çalıştığı anlaşılır.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Emin olmadan konuşmaz"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Çevrimiçi, 1998'den beri"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 443, "seq": 1000, "pencere": 64240}, "soz": "Orada mısın?"},
+      {"t": 0.024, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 443, "seq": 5000, "ack": 1001, "pencere": 65160}, "soz": "Buradayım, sen?"},
+      {"t": 0.025, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 1001, "ack": 5001, "pencere": 64240}, "soz": "Ben de buradayım. Şimdi ikimiz de biliyoruz."},
+      {"t": 0.026, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 443, "seq": 1001, "ack": 5001, "boy": 517, "pencere": 64240}, "soz": "Güzel. O zaman 517 baytlık asıl konuya geçiyorum."},
+      {"t": 0.050, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 443, "seq": 5001, "ack": 1518, "pencere": 64643}, "soz": "1518'e kadar dinledim. Devam et, not alıyorum."}
+    ]
+  },
+  {
+    "id": "tcp-medeni-ayrilik",
+    "baslik": "Medeni insanlar gibi",
+    "kategori": "baglanti",
+    "seviye": 1,
+    "ozet": "Her iki taraf kendi yönünü ayrı ayrı kapatır, kavga çıkmaz.",
+    "ders": "TCP'de her yön ayrı kapatılır: FIN gönderen taraf 'göndereceğim bitti' der. FIN de bir sıra numarası harcar, bu yüzden bir fazlasıyla onaylanır. Son ACK'i gönderen taraf, gecikmiş paketler için bir süre TIME_WAIT durumunda bekler.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Kapıyı çarpmaz"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Vedalaşmayı uzatır"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-fin", "veri": {"port": 80, "seq": 2400, "ack": 8800, "boy": 0}, "soz": "Benim söyleyeceklerim bitti. Sorun sende değil, sekmeyi kapattılar."},
+      {"t": 0.022, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 80, "seq": 8800, "ack": 2401}, "soz": "Anladım. Bir şey daha söyleyip ben de susacağım."},
+      {"t": 0.023, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 80, "seq": 8800, "ack": 2401, "boy": 120}, "soz": "Şu 120 baytın bende kalmış, al götür."},
+      {"t": 0.024, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 80, "seq": 2401, "ack": 8920}, "soz": "Aldım. Konuşmuyorum ama dinliyordum."},
+      {"t": 0.025, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-fin", "veri": {"port": 80, "seq": 8920, "ack": 2401, "boy": 0}, "soz": "Benim de bu kadardı. Yolun açık olsun."},
+      {"t": 0.026, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 80, "seq": 2401, "ack": 8921}, "soz": "Senin de. Ben kapıda biraz daha bekleyeyim, belki bir şey unutmuşsundur."}
+    ]
+  },
+  {
+    "id": "tcp-kapiyi-carpmak",
+    "baslik": "Ne halin varsa gör",
+    "kategori": "baglanti",
+    "seviye": 2,
+    "ozet": "Sunucudaki program çöker ve bağlantı RST ile bir anda biter.",
+    "ders": "RST bağlantıyı hemen sonlandırır, onay beklemez. FIN'den farkı, yolda ya da tamponda kalan verinin kaybolabilmesidir. Program verileri okumadan kapanınca veya bağlantıyı bilerek iptal edince görülebilir.",
+    "kisiler": [
+      {"id": "masaustu", "ad": "Masaüstü", "cihaz": "masaustu", "adres": "192.168.1.25", "durum": "Cümlesini bitiremedi"},
+      {"id": "sunucu", "ad": "Oyun sunucusu", "cihaz": "sunucu", "adres": "198.51.100.77", "durum": "Sinirleri RAM kadar az"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 7777, "seq": 3000, "ack": 6000, "boy": 80}, "soz": "Sola gidiyorum."},
+      {"t": 0.030, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-ack", "veri": {"port": 7777, "seq": 6000, "ack": 3080}, "soz": "Git."},
+      {"t": 0.500, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 7777, "seq": 3080, "ack": 6000, "boy": 80}, "soz": "Sağa gidiyorum. Bir de zıplarken sandık açıyorum, aynı anda, duvarın içinden."},
+      {"t": 0.531, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-rst", "veri": {"port": 7777, "seq": 6000, "ack": 3160}, "soz": "YETER."},
+      {"t": 2.000, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 7777, "seq": 91000, "pencere": 64240}, "soz": "Tamam, sandığı açmıyorum. Barışalım mı?"},
+      {"t": 2.030, "kimden": "sunucu", "kime": "masaustu", "tur": "tcp-synack", "veri": {"port": 7777, "seq": 45000, "ack": 91001, "pencere": 65160}, "soz": "Yeniden başlatıldım, çok sakinim. Siz kimsiniz?"},
+      {"t": 2.031, "kimden": "masaustu", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 7777, "seq": 91001, "ack": 45001, "pencere": 64240}, "soz": "Hiç tanışmadık. Hiçbir sandık olayı yaşanmadı."}
+    ]
+  },
+  {
+    "id": "tcp-kapali-port",
+    "baslik": "Bu dairede kimse oturmuyor",
+    "kategori": "baglanti",
+    "seviye": 1,
+    "ozet": "Dinleyen program olmayan porta gelen SYN'e anında ret döner.",
+    "ders": "Makine ayakta ama portta dinleyen program yoksa SYN'e genellikle RST, ACK ile cevap verilir. Programlar bunu 'connection refused' diye gösterir. Hızlı ret, makineye ulaşıldığını düşündürür; hiç cevap gelmemesi ise başka bir sorundur.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Kapı kapı dolaşıyor"},
+      {"id": "sunucu", "ad": "Ev sunucusu", "cihaz": "sunucu", "adres": "192.168.1.10", "durum": "65535 kapısı var, ikisi açık"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 8080, "seq": 700, "pencere": 64240}, "soz": "8080 numara, evde misiniz?"},
+      {"t": 0.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-rst", "veri": {"port": 8080, "seq": 0, "ack": 701, "boy": 0}, "soz": "O daire boş. Apartman burada ama."},
+      {"t": 5.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-syn", "veri": {"port": 80, "seq": 2700, "pencere": 64240}, "soz": "Servisi başlatmayı unutmuşlar. 80 numaraya bakayım bari."},
+      {"t": 5.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-synack", "veri": {"port": 80, "seq": 12000, "ack": 2701, "pencere": 65160}, "soz": "Burada oturan var. Ayakkabıları çıkar."},
+      {"t": 5.002, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 80, "seq": 2701, "ack": 12001, "pencere": 64240}, "soz": "Çıkardım. En azından net bir ret almıştım, ona da saygı duyuyorum."}
+    ]
+  },
+  {
+    "id": "tcp-kayip-paket",
+    "baslik": "Mesajım ulaştı mı?",
+    "kategori": "baglanti",
+    "seviye": 2,
+    "ozet": "Onay gelmeyince laptop aynı veriyi süre dolunca yeniden gönderir.",
+    "ders": "TCP gönderdiği verinin onayını bekler. Yeniden gönderim süresi (RTO) dolarsa aynı sıra numarasıyla tekrar yollar ve her başarısız denemede beklemeyi genellikle ikiye katlar. Gönderici, paketin mi yoksa onayın mı kaybolduğunu bilemez.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Kablosuzda, köşe odada"},
+      {"id": "sunucu", "ad": "Sunucu", "cihaz": "sunucu", "adres": "203.0.113.10", "durum": "Gelmeyen mesajı görmedim"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 443, "seq": 4001, "ack": 9001, "boy": 300}, "soz": "Sana önemli bir şey söyleyeceğim."},
+      {"t": 0.250, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 4001, "ack": 9001, "boy": 300}, "soz": "Sana önemli bir şey söyleyeceğim. (Araya mikrodalga girdi galiba.)"},
+      {"t": 0.750, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 4001, "ack": 9001, "boy": 300}, "soz": "Aynı cümle, üçüncü baskı. Bu sefer iki kat sabırla bekledim."},
+      {"t": 0.780, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 443, "seq": 9001, "ack": 4301}, "soz": "4301'e kadar tamam. İlk defa duyuyorum, neden gerginsin?"},
+      {"t": 0.781, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 443, "seq": 4301, "ack": 9001, "boy": 40}, "soz": "Yok bir şey. Önemli olan neydi, onu unuttum."},
+      {"t": 0.811, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 443, "seq": 9001, "ack": 4341}, "soz": "Bunu da aldım. Unuttuğunu resmen onaylıyorum."}
+    ]
+  },
+  {
+    "id": "tcp-uc-cift-ack",
+    "baslik": "Arada bir sayfa eksik",
+    "kategori": "baglanti",
+    "seviye": 3,
+    "ozet": "Laptop eksik parçayı üç kez hatırlatır, sunucu süre dolmadan yollar.",
+    "ders": "Arada bir parça eksikse alıcı, beklediği sıra numarasını tekrar tekrar onaylar. Gönderici üç çift ACK görünce sürenin dolmasını beklemeden eksik parçayı yollar; buna hızlı yeniden gönderim denir. Sonradan gelen parçalar alıcıda saklandığı için eksik tamamlanınca onay birden ileri sıçrar.",
+    "kisiler": [
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "192.168.1.20", "durum": "Sayfa numaralarını kontrol eder"},
+      {"id": "sunucu", "ad": "Dosya sunucusu", "cihaz": "sunucu", "adres": "203.0.113.50", "durum": "Roman gönderiyor"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 5001, "ack": 1001, "boy": 1460}, "soz": "Birinci sayfa. Dışarıda yağmur yağıyordu."},
+      {"t": 0.001, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 6461, "ack": 1001, "boy": 1460}, "soz": "İkinci sayfa. Katilin kim olduğu burada yazıyor. (Yolda düştü.)"},
+      {"t": 0.002, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 7921, "ack": 1001, "boy": 1460}, "soz": "Üçüncü sayfa. Herkes çok şaşırdı."},
+      {"t": 0.003, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 9381, "ack": 1001, "boy": 1460}, "soz": "Dördüncü sayfa. Uşak ağlıyor."},
+      {"t": 0.004, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-veri", "veri": {"port": 443, "seq": 10841, "ack": 1001, "boy": 1460}, "soz": "Beşinci sayfa. Cenaze."},
+      {"t": 0.030, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 1001, "ack": 6461}, "soz": "İlk sayfa tamam. Sırada 6461 var."},
+      {"t": 0.032, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-cift-ack", "veri": {"port": 443, "seq": 1001, "ack": 6461}, "soz": "6461 dedim."},
+      {"t": 0.033, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-cift-ack", "veri": {"port": 443, "seq": 1001, "ack": 6461}, "soz": "Uşak neden ağlıyor? 6461."},
+      {"t": 0.034, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-cift-ack", "veri": {"port": 443, "seq": 1001, "ack": 6461}, "soz": "Kimin cenazesi bu? 6461!"},
+      {"t": 0.035, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-tekrar", "veri": {"port": 443, "seq": 6461, "ack": 1001, "boy": 1460}, "soz": "Üçüncü hatırlatmada anlarım. Buyur, ikinci sayfa."},
+      {"t": 0.065, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 1001, "ack": 12301}, "soz": "Diğer sayfaları saklamıştım, hepsi tamam: 12301. Uşaktan hiç beklemezdim."}
+    ]
+  },
+  {
+    "id": "tcp-sifir-pencere",
+    "baslik": "Ağzım dolu, bekle",
+    "kategori": "baglanti",
+    "seviye": 3,
+    "ozet": "TV'nin tamponu dolar, sunucu yer açılana kadar bekler.",
+    "ders": "TCP penceresi, alıcının o an kabul edebileceği bayt sayısıdır. Pencere sıfırsa gönderici durur ve arada küçük yoklamalar yapar. Sorun genellikle ağ hızında değil, alıcıdaki programın veriyi yeterince hızlı okumamasındadır.",
+    "kisiler": [
+      {"id": "tv", "ad": "Televizyon", "cihaz": "tv", "adres": "192.168.1.70", "durum": "Çiğniyor"},
+      {"id": "sunucu", "ad": "Film sunucusu", "cihaz": "sunucu", "adres": "203.0.113.88", "durum": "Israrcı ev sahibi"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "sunucu", "kime": "tv", "tur": "tcp-veri", "veri": {"port": 443, "seq": 20001, "ack": 501, "boy": 1460}, "soz": "Al, bir tabak daha."},
+      {"t": 0.004, "kimden": "tv", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 501, "ack": 21461, "pencere": 1460}, "soz": "Aldım. Bir tabaklık yerim kaldı."},
+      {"t": 0.020, "kimden": "sunucu", "kime": "tv", "tur": "tcp-veri", "veri": {"port": 443, "seq": 21461, "ack": 501, "boy": 1460}, "soz": "Yer varmış işte. Bunu da ye."},
+      {"t": 0.024, "kimden": "tv", "kime": "sunucu", "tur": "tcp-sifir-pencere", "veri": {"port": 443, "seq": 501, "ack": 22921, "pencere": 0}, "soz": "Mmmf. Pencere sıfır. Lütfen."},
+      {"t": 0.324, "kimden": "sunucu", "kime": "tv", "tur": "tcp-canli-mi", "veri": {"port": 443, "seq": 22920, "ack": 501, "boy": 0, "pencereYoklama": true}, "soz": "Israr etmiyorum, sadece soruyorum: yer açıldı mı?"},
+      {"t": 0.328, "kimden": "tv", "kime": "sunucu", "tur": "tcp-sifir-pencere", "veri": {"port": 443, "seq": 501, "ack": 22921, "pencere": 0}, "soz": "Hâlâ yutkunuyorum."},
+      {"t": 0.700, "kimden": "tv", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 443, "seq": 501, "ack": 22921, "pencere": 32768, "pencereAcildi": true}, "soz": "Oh. 32768 baytlık yer açtım. Tatlı var mı?"},
+      {"t": 0.716, "kimden": "sunucu", "kime": "tv", "tur": "tcp-veri", "veri": {"port": 443, "seq": 22921, "ack": 501, "boy": 1460}, "soz": "Var tabii. Jenerikten sonraki sahne."}
+    ]
+  },
+  {
+    "id": "tcp-yasiyor-musun",
+    "baslik": "Ses ver, merak ettim",
+    "kategori": "baglanti",
+    "seviye": 2,
+    "ozet": "Uzun sessizlikten sonra sunucu, laptop hâlâ orada mı diye yoklar.",
+    "ders": "TCP keepalive, uzun süre sessiz kalan bağlantının karşı tarafını yoklar. Yoklama yeni veri taşımaz, daha önce onaylanmış bir sıra numarasını kullanır ve karşıdan ACK bekler. İsteğe bağlıdır; Linux'ta varsayılan bekleme iki saattir.",
+    "kisiler": [
+      {"id": "sunucu", "ad": "SSH sunucusu", "cihaz": "sunucu", "adres": "192.0.2.22", "durum": "Kuruntulu ama iyi niyetli"},
+      {"id": "laptop", "ad": "Laptop", "cihaz": "laptop", "adres": "198.51.100.20", "durum": "Sahibi çaya gitti"}
+    ],
+    "olaylar": [
+      {"t": 0.000, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-veri", "veri": {"port": 22, "seq": 1501, "ack": 7001, "boy": 36}, "soz": "Bir komut yazdım, hemen dönüyorum."},
+      {"t": 0.020, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-ack", "veri": {"port": 22, "seq": 7001, "ack": 1537}, "soz": "Bekliyorum."},
+      {"t": 7200.020, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-canli-mi", "veri": {"port": 22, "seq": 7000, "ack": 1537, "boy": 0}, "soz": "İki saat oldu. Darlamak gibi olmasın ama hayatta mısın?"},
+      {"t": 7200.040, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 22, "seq": 1537, "ack": 7001, "canliCevabi": true}, "soz": "Buradayım. Çay uzadı, konu maaşa geldi."},
+      {"t": 14400.040, "kimden": "sunucu", "kime": "laptop", "tur": "tcp-canli-mi", "veri": {"port": 22, "seq": 7000, "ack": 1537, "boy": 0}, "soz": "İki saat daha geçti. Üstüne bir şey al."},
+      {"t": 14400.060, "kimden": "laptop", "kime": "sunucu", "tur": "tcp-ack", "veri": {"port": 22, "seq": 1537, "ack": 7001, "canliCevabi": true}, "soz": "Yaşıyorum. Onay niteliğindedir, sohbet niteliğinde değildir."}
+    ]
+  }
+]

@@ -292,6 +292,8 @@
       r.cevaplar.push({ ad: a.ad, kayit: KAYIT[tip] || 'TYPE' + tip, deger: dnsVeri(b, tip, o, boy, bas, son) });
       o += boy;
     }
+    // Cevap boş, yetkili bölümünde NS varsa sunucu başka sunucuyu gösteriyordur
+    if (r.cevap && !an && !r.kod && u16(b, bas + 8) > 0 && (a = dnsAd(b, o, bas, son)) && a.son + 2 <= son && u16(b, a.son) === 2) r.yonlendirme = true;
     return r.sorular.length || r.cevaplar.length || r.cevap ? r : null;
   }
 
@@ -920,7 +922,7 @@
     var s = r.sorular[0] || r.cevaplar[0] || {}, self = this;
     var k = konusma || this.ikili(p, 'DNS', 53);
     var v = Object.assign({ ad: s.ad, kayit: s.kayit }, r.cevap ? { cevaplar: r.cevaplar.slice(0, 32).map(function (c) { return c.deger; }), kod: RKOD[r.kod] || 'RCODE ' + r.kod } : null,
-      { kimlik: r.kimlik, boy: boy, kesildi: r.kesildi || undefined, tcp: tcp || undefined }, temel);
+      { kimlik: r.kimlik, boy: boy, kesildi: r.kesildi || undefined, yonlendirme: r.yonlendirme, tcp: tcp || undefined }, temel);
     k.uygulama = 'DNS';
     if (r.islem !== 0) { this.olay('diger', p, { aciklama: 'DNS işlem kodu ' + r.islem, boy: boy }, k); return; }
     if (!r.cevap) { this.olay('dns-soru', p, v, k); return; }
@@ -1024,7 +1026,7 @@
 
     // Canlılık yoklaması: gönderilmiş son baytı yeniden gösterir
     if (uz <= 1 && !FIN && fk === -1 && !y.fin && y.sonraki !== null && (uz === 0 || (d.sonAck !== null && fark(d.sonAck, y.sonraki) >= 0))) {
-      yaz('tcp-canli-mi');
+      yaz('tcp-canli-mi', { pencereYoklama: d.pencere === 0 || undefined });
       y.canli = true; y.pencere = ham;
       if (ACK) y.sonAck = ack;
       return;
