@@ -78,6 +78,10 @@ Chrome macOS'taki olağan yerinde değilse yolunu `CHROME` ortam değişkeniyle 
 
 Sohbetler `ornekler/` klasöründeki JSON dosyalarında durur. Değiştirdikten sonra `node araclar/ornekleri-derle.js` çalıştır; teknik değerleri denetler ve `js/ornekler.js` dosyasını yeniden üretir.
 
+## Yapan
+
+[github.com/wynfirdolf](https://github.com/wynfirdolf)
+
 ## Lisans
 
 [MIT](LICENSE)

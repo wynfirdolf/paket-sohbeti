@@ -43,8 +43,11 @@ test('uygulamadaki komutlar rehber dosyalarında aynen var', () => {
   }
 });
 
+// Tek dış bağlantı yapanın imzası; kendiliğinden bir şey yüklemez
+const IMZA = '<a href="https://github.com/wynfirdolf" target="_blank" rel="noopener">github.com/wynfirdolf</a>';
 test('sayfa dışarıya kapalı: CSP, göreli bağlantılar, satır içi betik ve stil yok', () => {
-  const h = oku('index.html');
+  assert.equal(oku('index.html').split(IMZA).length, 2);
+  const h = oku('index.html').replace(IMZA, '');
   assert.match(h, /default-src 'none'/);
   assert.match(h, /connect-src 'none'/);
   assert.doesNotMatch(h, /unsafe-|<style|style="|<script>|\son\w+="/);

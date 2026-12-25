@@ -79,6 +79,9 @@ h3[tabindex] { padding: 2px 8px; margin: -2px -8px 0; }
 .gezinme a[aria-current] { background: var(--grafit); color: #fff; border-radius: 5px; }
 .gezinme a:not([aria-current]):hover { text-decoration: underline; }
 
+.imza { padding: 0 12px 6px; text-align: center; font-size: 14px; }
+.imza a { display: inline-block; padding: 8px 4px; color: var(--murekkep); }
+
 /* 5. Pencere */
 main { max-width: 1240px; margin: 0 auto; padding: 0 12px 24px; overflow-x: clip; }
 .pencere {
@@ -298,7 +301,7 @@ progress { width: 100%; height: 20px; accent-color: var(--petrol); }
   body[data-ekran="kayit"] .ekran-kayit, body[data-ekran="rehber"] .ekran-rehber { display: block; }
   /* Sohbette marka satırı kalkar, yer mesajlara kalır */
   body[data-ekran="sohbet"] .ust { padding: 4px; }
-  body[data-ekran="sohbet"] .marka { display: none; }
+  body[data-ekran="sohbet"] .marka, body[data-ekran="sohbet"] .imza { display: none; }
   body[data-ekran="sohbet"] main { padding-bottom: 6px; }
   body[data-ekran="sohbet"] .sohbet {
     display: flex; min-height: 430px;
@@ -309,6 +312,7 @@ progress { width: 100%; height: 20px; accent-color: var(--petrol); }
 /* 10. Geniş ekran: seçici ve sohbet yan yana */
 @media (min-width: 900px) {
   .ust { padding: 16px 12px; }
+  main { padding-bottom: 6px; }
   .marka h1 { font-size: 27px; }
   .gezinme { display: flex; gap: 4px; }
   .ekran { display: none; }
@@ -317,7 +321,7 @@ progress { width: 100%; height: 20px; accent-color: var(--petrol); }
   }
   body[data-ekran="ornekler"] :is(.ekran-ornekler, .ekran-sohbet),
   body[data-ekran="sohbet"] :is(.ekran-ornekler, .ekran-sohbet) {
-    display: flex; flex-direction: column; height: calc(100vh - 100px); min-height: 520px;
+    display: flex; flex-direction: column; height: calc(100vh - 132px); min-height: 520px;
   }
   body[data-ekran="kayit"] .ekran-kayit, body[data-ekran="rehber"] .ekran-rehber { display: block; }
   .ornek-kaydir { flex: 1; min-height: 0; overflow-y: auto; }
