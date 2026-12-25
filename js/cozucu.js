@@ -24,7 +24,7 @@
 
   var utf8 = new TextDecoder('utf-8');
   // Denetim, sıfır genişlikli ve yazı yönü değiştiren karakterler
-  var ZARARLI = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g;
+  var ZARARLI = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g;
 
   function temiz(s, enFazla) {
     enFazla = enFazla || 255;
@@ -449,6 +449,12 @@
       }
     }
     return r;
+  }
+
+  // Yalnızca "tür/alttür": parametrelerde dosya adı gibi kişisel bilgi olabilir
+  function icerikTuru(s) {
+    s = (s || '').split(';')[0].trim();
+    return /^[\w.+-]+\/[\w.+-]+$/.test(s) ? s : undefined;
   }
 
   // ---------- çözücü çekirdek ----------
@@ -1131,7 +1137,7 @@
         }
         this.kanitla(p.kimden).istemci = true;
       } else {
-        yaz('http-cevap', Object.assign(ekler, { kod: r.kod, surum: r.surum, icerikTuru: r.baslik['h-content-type'], govde: r.govde }), ['govde']);
+        yaz('http-cevap', Object.assign(ekler, { kod: r.kod, surum: r.surum, icerikTuru: icerikTuru(r.baslik['h-content-type']), govde: r.govde }), ['govde']);
         this.kanitla(p.kimden).sunucu = 'HTTP cevabı verdi';
       }
       return;
@@ -1359,6 +1365,36 @@
   }
 
   // Adres ve adları tutarlı takma adlara çevirir; gizli içeriği tümden siler. Girdiyi değiştirmez.
+  // Maskeli kopyaya yalnızca burada adı geçen alanlar girer. Yeni bir alan eklenince, kuralı yazılana kadar gizli kalır.
+  function kume(s) { return new Set(s.split(' ')); }
+  var GIZLENDI = '(gizlendi)';
+  var MASKE = {
+    // Sayı ya da evet/hayır olan alanlar; bunlarda metin çıkarsa gizlenir
+    sayi: kume('sure kod kimlik port kaynakPort hedefPort seq ack boy pencere pencereHam sira ttl mtu gecikmeMs vlan katman kacinci ilgiliPort parcaKaymasi sonParca ilkParca soruSayisi yoklama ' +
+      'yenileme kesildi yonlendirme tcp ech yenidenDene sifreli tahmin sirasiz oncesiEksik pencereYoklama pencereGuncelleme pencereAcildi canliCevabi yonlendirici istenmeden reddedildi kurulmustu'),
+    // Metnini paketin değil çözücünün yazdığı alanlar: değerleri sabit listelerden gelir
+    sabit: kume('kayit kod surum uyari duzey yontem neden aciklama paketTuru tekrarlanan ilgiliProtokol'),
+    adres: kume('ip mac sunucu soranIp agGecidi ilgiliHedef sni'),
+    liste: kume('cevaplar dnsSunuculari'),
+    olay: kume('t tBitis kimden kime tur konusma no adet ackSayisi gizli'),
+    kisi: kume('id cihaz cihazNedeni adKaynak olaySayisi'),
+    konusma: kume('id kisiler protokol uygulama port olaySayisi paketSayisi bayt baslangic bitis ortadan'),
+    bilgi: kume('bicim baglantiTurleri arayuzSayisi paketSayisi bayt sure kesikPaket bozukPaket yarim uyarilar'),
+    kok: kume('id kategori seviye ders')
+  };
+  // Pakette serbest metin olarak gelen ama bilinen değerleri kişisel olmayan alanlar
+  var BILINEN = {
+    durum: /^ssdp:(alive|byebye|update)$/i,
+    alpn: /^(h2c?|h3(-\d\d)?|http\/(0\.9|1\.[01])|spdy\/[1-3](\.1)?|dot|doq|acme-tls\/1|webrtc|c-webrtc|stun\.turn|imap|pop3|ftp|mqtt|smb|irc|xmpp-(client|server)|postgresql|ntske\/1)$/,
+    icerikTuru: new RegExp('^(text/(html|plain|css|csv|xml|javascript|markdown|event-stream)|image/(png|jpeg|gif|webp|avif|bmp|svg\\+xml|x-icon|vnd\\.microsoft\\.icon)|audio/(mpeg|mp4|aac|ogg|wav|webm)|' +
+      'video/(mp4|mpeg|mp2t|ogg|webm)|font/(woff2?|ttf|otf)|multipart/(form-data|mixed|byteranges)|application/(json|xml|javascript|x-javascript|pdf|zip|gzip|octet-stream|x-www-form-urlencoded|ipp|wasm|' +
+      'ocsp-request|ocsp-response|pkix-crl|pkix-cert|dns-message|ld\\+json|problem\\+json|manifest\\+json|soap\\+xml|dash\\+xml|vnd\\.apple\\.mpegurl|x-mpegurl|x-protobuf))$', 'i'),
+    upnp: /^(ssdp:all|upnp:rootdevice|urn:(schemas-upnp-org:(device:(MediaRenderer|MediaServer|InternetGatewayDevice|WANDevice|WANConnectionDevice|Basic|Printer)|service:(AVTransport|RenderingControl|ConnectionManager|ContentDirectory|WANIPConnection|WANPPPConnection|WANCommonInterfaceConfig|Layer3Forwarding))|dial-multiscreen-org:(device|service):dial|schemas-wifialliance-org:device:WFADevice):\d+)$/i,
+    hizmet: /^((_(ipps?|printer|pdl-datastream|uscans?|scanner|airplay|raop|googlecast|spotify-connect|hap|homekit|companion-link|sleep-proxy|rdlink|smb|afpovertcp|adisk|nfs|ftp|ssh|sftp-ssh|rfb|https?|device-info|workstation|services|dns-sd|matterc?|matterd|meshcop|daap|touch-able|androidtvremote2|mqtt|universal|sub|tcp|udp)\.)+)local$/i
+  };
+
+  var KAYIT_ADI = new Set(Object.keys(KAYIT).map(function (t) { return KAYIT[t]; }));
+
   function maskele(sohbet) {
     var harita = new Map(), say = { ip4: 0, ip6: 0, mac: 0, ad: 0, cihaz: 0 };
     function bul(tur, s, uret) {
@@ -1377,8 +1413,9 @@
       return bul('mac', s, function (n) { return n < 256 ? '00:00:5e:00:53:' + ONALTI[n] : 'mac-' + n; });
     }
     function ad(s) {
-      if (s === '.' || /^_[^.]+(\._[^.]+)*\.local$/i.test(s)) return s;          // hizmet türü, kişiye ait değil
+      if (s === '.' || BILINEN.hizmet.test(s)) return s;          // hizmet türü, kişiye ait değil
       var ek = /(?:^|\.)((?:_[^.]+\._(?:tcp|udp)\.)?local|in-addr\.arpa|ip6\.arpa)$/i.exec(s);
+      if (ek && ek[1].charAt(0) === '_' && !BILINEN.hizmet.test(ek[1])) ek[1] = 'local';
       return bul('ad', s, function (n) { return 'ad-' + n + '.' + (ek ? ek[1].toLowerCase() : 'example'); });
     }
     function adres(s) {
@@ -1398,53 +1435,62 @@
       });
     }
     function cevap(s, kayit) {
-      if (/^TXT: /.test(s)) return 'TXT: (gizlendi)';
-      if (/^[A-Z0-9]+ \(\d+ bayt\)$/.test(s) || s === 'bozuk kayıt') return s;
+      if (/^TXT: /.test(s)) return 'TXT: ' + GIZLENDI;
+      var kt = /^(\S+) \(\d+ bayt\)$/.exec(s);
+      if (kt && (/^TYPE\d+$/.test(kt[1]) || KAYIT_ADI.has(kt[1])) || s === 'bozuk kayıt') return s;
       var mx = /^(\d+) (\S+)$/.exec(s);
       return mx ? mx[1] + ' ' + ad(mx[2]) : adres(s);
     }
+    function cihazAdi(s) { return bul('cihaz', s, function (n) { return 'Cihaz ' + n; }); }
+    function bilinen(a, s) { return BILINEN[a].test(s) ? s : GIZLENDI; }
     function deger(a, d) {
-      if (Array.isArray(d)) return d.map(function (x) { return typeof x === 'string' ? cevap(x) : x; });
-      if (typeof d !== 'string') return d;
-      switch (a) {
-        case 'ip': case 'mac': case 'sunucu': case 'soranIp': case 'agGecidi': case 'ilgiliHedef': return adres(d);
-        case 'ad': return /^uuid:/i.test(d) ? 'uuid:(gizlendi)' : /^(urn|ssdp|upnp):/i.test(d) ? d : adres(d);
-        case 'sni': return adres(d);
-        case 'istemciAdi': return bul('cihaz', d, function (n) { return 'Cihaz ' + n; });
-        case 'yol': case 'sorgu': case 'govde': return '(gizlendi)';
-        default: return metin(d);
-      }
+      if (Array.isArray(d)) return MASKE.liste.has(a) ? d.map(function (x) { return typeof x === 'string' ? cevap(x) : GIZLENDI; }) : GIZLENDI;
+      if (typeof d === 'number' || typeof d === 'boolean') return MASKE.sayi.has(a) ? d : GIZLENDI;
+      if (typeof d !== 'string') return d === undefined || d === null ? d : GIZLENDI;
+      if (MASKE.adres.has(a)) return adres(d);
+      if (MASKE.sabit.has(a)) return metin(d);
+      if (a === 'ad') return /^uuid:/i.test(d) ? 'uuid:' + GIZLENDI : /^(urn|ssdp|upnp):/i.test(d) ? bilinen('upnp', d) : adres(d);
+      if (a === 'istemciAdi') return cihazAdi(d);
+      if (a === 'durum' || a === 'icerikTuru') return bilinen(a, d);
+      if (a === 'alpn') return d.split(', ').map(function (x) { return bilinen(a, x); }).join(', ');
+      return GIZLENDI;
+    }
+    function al(x, izinli) {                                                     // yalnızca izin verilen alanları kopyalar
+      var y = {};
+      for (var a in x) if (izinli.has(a)) y[a] = x[a];
+      return y;
     }
     function kisi(k) {
-      var y = Object.assign({}, k), ek = /^(.*?)( \(\d+\))$/.exec(k.ad), govde = ek ? ek[1] : k.ad, son = ek ? ek[2] : '';
-      if (k.adres) y.adres = adres(k.adres);
+      var y = al(k, MASKE.kisi), ek = /^(.*?)( \(\d+\))$/.exec(k.ad), govde = ek ? ek[1] : k.ad, son = ek ? ek[2] : '';
+      y.ad = k.ad;
+      y.adres = k.adres && adres(k.adres);
+      if (k.durum) y.durum = metin(k.durum);
       if (k.mac) y.mac = mac(k.mac);
       if (k.digerAdresler) y.digerAdresler = k.digerAdresler.map(adres);
-      if (k.adKaynak === 'dhcp') y.ad = deger('istemciAdi', govde) + son;
+      if (k.adKaynak === 'dhcp') y.ad = cihazAdi(govde) + son;
       else if (k.adKaynak && k.adKaynak !== 'rol' || !k.adKaynak && (ip4Mu(govde) || ip6Mi(govde) || macMi(govde) || /^[\w-]+(\.[\w-]+)+$/.test(govde))) y.ad = (govde === 'Bilinmeyen' ? govde : adres(govde)) + son;
-      delete y.digerAdlar;
       return y;
     }
     var kisiler = sohbet.kisiler.map(kisi), adlar = new Map(kisiler.map(function (k) { return [k.id, k.ad]; }));
     var olaylar = sohbet.olaylar.map(function (o) {
-      var y = Object.assign({}, o), v = {};
-      for (var a in o.veri) v[a] = (o.gizli && o.gizli.indexOf(a) >= 0) ? '(gizlendi)' : deger(a, o.veri[a]);
+      var y = al(o, MASKE.olay), v = {};
+      for (var a in o.veri) v[a] = (o.gizli && o.gizli.indexOf(a) >= 0) ? GIZLENDI : deger(a, o.veri[a]);
       y.veri = v;
       if (o.kaynak) y.kaynak = adres(o.kaynak);
       if (o.hedef) y.hedef = adres(o.hedef);
+      if (o.soz) y.soz = o.soz;
       return y;
     });
     olaylar.forEach(function (o) { if (o.soz) o.soz = metin(o.soz); });
-    kisiler.forEach(function (k) { if (k.durum) k.durum = metin(k.durum); });
-    var r = Object.assign({}, sohbet, { kisiler: kisiler, olaylar: olaylar, maskeli: true });
+    var r = Object.assign(al(sohbet, MASKE.kok), { kisiler: kisiler, olaylar: olaylar, maskeli: true });
     if (sohbet.baslik) r.baslik = metin(sohbet.baslik);
     if (sohbet.ozet) r.ozet = metin(sohbet.ozet);
-    if (sohbet.konusmalar) r.konusmalar = sohbet.konusmalar.map(function (k) { return Object.assign({}, k, { baslik: konusmaBasligi(k, adlar) }); });
-    if (sohbet.bilgi) r.bilgi = Object.assign({}, sohbet.bilgi, { baslangicZamani: null });
+    if (sohbet.konusmalar) r.konusmalar = sohbet.konusmalar.map(function (k) { return Object.assign(al(k, MASKE.konusma), { baslik: konusmaBasligi(k, adlar) }); });
+    if (sohbet.bilgi) r.bilgi = Object.assign(al(sohbet.bilgi, MASKE.bilgi), { baslangicZamani: null });
     return r;
   }
 
-  var disa = { coz: coz, cozParcali: cozParcali, konusmaSec: konusmaSec, topla: topla, maskele: maskele, SINIRLAR: SINIRLAR };
+  var disa = { coz: coz, cozParcali: cozParcali, konusmaSec: konusmaSec, topla: topla, maskele: maskele, temiz: temiz, SINIRLAR: SINIRLAR };
   if (typeof module !== 'undefined' && module.exports) module.exports = disa;
   else kok.Cozucu = disa;
 })(typeof window !== 'undefined' ? window : globalThis);

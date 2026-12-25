@@ -359,18 +359,19 @@ function kayitUnut() { KAYIT = null; if (S.sohbet.kendi) sohbetAc(ORNEKLER[0], f
 function kayitBos() { okumaBirak(); kayitUnut(); kayitHali('bos'); $('#dosya').focus(); }
 async function dosyaAl(f) {
   if (!f) return;
+  const ad = Cozucu.temiz(f.name);
   okumaBirak(); kayitUnut();
   if (document.body.dataset.ekran !== 'kayit') git('#/kayit');
   if (f.size > EN_BUYUK_MB * 1048576) return kayitHata('buyuk');
   const bu = okuma = new AbortController();
-  $('#okunan-ad').textContent = dosyaAdi(f.name); $('#okuma').value = 0; kayitHali('okunuyor', $('#vazgec')); duyur('Dosya okunuyor.');
+  $('#okunan-ad').textContent = dosyaAdi(ad); $('#okuma').value = 0; kayitHali('okunuyor', $('#vazgec')); duyur('Dosya okunuyor.');
   let bayt;
   try { bayt = await f.arrayBuffer(); } catch (_) { if (okuma === bu) { okuma = null; kayitHata('okunamadi'); } return; }
   if (okuma !== bu) return;                              // bu arada vazgeçilmiş ya da başka dosya bırakılmış
   try {
     const ham = await Cozucu.cozParcali(bayt, { sinyal: bu.signal, enFazlaBayt: EN_BUYUK_MB * 1048576, ilerleme: o => { if (okuma === bu) $('#okuma').value = o * 100; } });
     if (okuma !== bu) return;
-    okuma = null; kayitHazir(f.name, ham);
+    okuma = null; kayitHazir(ad, ham);
   } catch (h) {
     if (okuma !== bu) return;
     okuma = null;

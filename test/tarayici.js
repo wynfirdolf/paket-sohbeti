@@ -143,6 +143,9 @@ const BOLUM = {
   },
 
   async maske(s) {
+    await s.ac(); await s.js(TIK('[data-hedef=kayit]'));
+    await s.sec(s.dosya('ters\u202e\u061cad.pcap', P.pcap(ornekPaketler()))); await s.olana('!document.querySelector("#k-secim").hidden');
+    assert.match(await s.js('document.querySelector("#secim-ozet").textContent'), /^ters\ufffd\ufffdad\.pcap/);
     await s.boyut(1200, 900);
     await s.ac(); await s.js(TIK('[data-hedef=kayit]'));
     await s.sec(s.dosya('ozel-dosya-adi.pcap', P.pcap(ornekPaketler()))); await s.olana('!document.querySelector("#k-secim").hidden');

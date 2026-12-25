@@ -286,3 +286,55 @@ test('parçalı çözüm aynı sonucu verir, ilerleme bildirir, iptal edilir', a
   await assert.rejects(C.cozParcali(b, { sinyal: AbortSignal.abort() }), kod('iptal'));
   await assert.rejects(C.cozParcali(Buffer.from('xxxxxxxx')), kod('bicim'));
 });
+
+// Paketten serbest metin olarak gelen her alana özel bir değer koyar
+test('maskeleme: serbest metin alanlarında bilinmeyen değer kalmaz, bilinen kalır', () => {
+  const G = 'AhmetOzel', kur = (tip, nts, st, alpn) => [
+    P.tcp(S, 80, L, 5, 'PA', 1, 1, 'HTTP/1.1 200 ' + G + '\r\nContent-Type: ' + tip + '\r\nServer: ' + G + '\r\n\r\n'),
+    P.udp(L, 1900, '239.255.255.250', 1900, 'NOTIFY * HTTP/1.1\r\nHOST: x\r\nNT: ' + st + '\r\nNTS: ' + nts + '\r\n\r\n'),
+    P.tcp(L, 6, S2, 443, 'PA', 1, 1, P.istemciMerhaba({ sni: G + '.example.org', alpn })),
+    P.tcp(L, 7, S, 80, 'PA', 1, 1, 'POST /' + G + '?' + G + ' HTTP/1.1\r\nHost: ' + G + '.example\r\nContent-Type: text/plain; name=' + G + '\r\nCookie: ' + G + '\r\n\r\n' + G),
+    P.udp(L, 5353, '224.0.0.251', 5353, P.dns(0, 0x8400, null, [['_' + G + '._tcp.local', 'PTR', P.dnsAd(G + '._' + G + '._tcp.local')], [G + '.local', 'TXT', Buffer.concat([Buffer.from([G.length]), Buffer.from(G)])]])),
+    P.udp(L, 68, '255.255.255.255', 67, P.dhcp(1, 1, P.M.laptop, { sec: [[53, Buffer.from([1])], [12, G]] }))
+  ];
+  const s = tekler(...kur('application/' + G + '; name="' + G + '.pdf"', 'ssdp:' + G, 'urn:' + G + ':device:' + G + ':1', ['h2', G])), m = C.maskele(s);
+  assert.ok(!JSON.stringify(m).toLowerCase().includes(G.toLowerCase()), JSON.stringify(m.olaylar));
+  const v = (x, t) => x.olaylar.find((o) => o.tur === t).veri;
+  assert.equal(v(s, 'http-cevap').icerikTuru, 'application/' + G);
+  assert.equal(v(m, 'http-cevap').icerikTuru, '(gizlendi)');
+  assert.equal(v(m, 'ssdp').durum, '(gizlendi)');
+  assert.equal(v(m, 'tls-istemci').alpn, 'h2, (gizlendi)');
+
+  const y = C.maskele(tekler(...kur('text/html; charset=utf-8', 'ssdp:alive', 'urn:schemas-upnp-org:device:MediaServer:1', ['h2', 'http/1.1'])));
+  assert.equal(v(y, 'http-cevap').icerikTuru, 'text/html');
+  assert.equal(v(y, 'ssdp').durum, 'ssdp:alive');
+  assert.equal(v(y, 'ssdp').ad, 'urn:schemas-upnp-org:device:MediaServer:1');
+  assert.equal(v(y, 'tls-istemci').alpn, 'h2, http/1.1');
+});
+
+test('HTTP içerik türünde parametre kalmaz, biçimsiz değer yazılmaz', () => {
+  const t = (x) => tekler(P.tcp(S, 80, L, 5, 'PA', 1, 1, 'HTTP/1.1 200 OK\r\nContent-Type: ' + x + '\r\n\r\n')).olaylar[0].veri;
+  assert.equal(t('application/pdf; name="ozel-ad.pdf"').icerikTuru, 'application/pdf');
+  assert.ok(!('icerikTuru' in t('ozel ad.pdf')));
+  assert.ok(!('icerikTuru' in t('; name=ozel')));
+});
+
+test('maskeleme: kuralı olmayan yeni alan her düzeyde gizli kalır', () => {
+  const s = coz(P.pcap(ornekPaketler()));
+  for (const x of [s, s.bilgi, ...s.kisiler, ...s.konusmalar, ...s.olaylar]) x.yeniAlan = 'OZEL';
+  Object.assign(s.olaylar[0].veri, { yeniMetin: 'OZEL', yeniSayi: 424242, yeniListe: ['OZEL'], yeniNesne: { a: 'OZEL' }, ttl: 'OZEL' });
+  const m = C.maskele(s), v = m.olaylar[0].veri;
+  assert.ok(!/OZEL|424242/.test(JSON.stringify(m)));
+  assert.deepEqual([v.yeniMetin, v.yeniSayi, v.yeniListe, v.yeniNesne, v.ttl], Array(5).fill('(gizlendi)'));
+});
+
+test('maskeleme: çözücünün bugünkü alanlarının hiçbiri gereksiz yere gizlenmez', () => {
+  const s = coz(P.pcap(ornekPaketler())), m = C.maskele(s);
+  m.olaylar.forEach((o, i) => { for (const a in o.veri) if (o.veri[a] === '(gizlendi)') assert.ok((s.olaylar[i].gizli || []).includes(a), o.tur + ' ' + a); });
+  const { baslangicZamani: _, ...bilgi } = s.bilgi, { baslangicZamani: __, ...maskeli } = m.bilgi;
+  assert.deepEqual(maskeli, bilgi);
+});
+
+test('ad süzgeci yön ve görünmez karakterleri değiştirir', () => {
+  assert.equal(C.temiz('a\u061cb\u202ec\u200bd.pcap'), 'a\ufffdb\ufffdc\ufffdd.pcap');
+});

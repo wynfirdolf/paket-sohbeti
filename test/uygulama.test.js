@@ -80,3 +80,9 @@ test('404 dersi sorunu ağda değil istenen adreste gösterir', () => {
   assert.doesNotMatch(d, /sorun yolda/);
   assert.match(d, /sorun ağda değil, istenen adrestedir/);
 });
+
+test('claude-kayit.md: ad ya da adres yazan komutların çıktısı atılır', () => {
+  const md = oku('claude-kayit.md').split('### Windows')[0];
+  for (const [k] of md.matchAll(/`[^`\n]*(?:dns-sd -B|avahi-browse -|nslookup "|ping -)[^`\n]*`/g)) assert.match(k, />\/dev\/null 2>&1/, k);
+  assert.match(md, /Çıktısını okuma, cihaz adları içerir/);
+});
